@@ -73,3 +73,7 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - Checkstyle beállítása saját kódstílus-szabályokkal.
 - A kódellenőrzés a Maven build részeként automatikusan lefut.
 - Ellenőrzés: mvn clean package – sikeres, 0 Checkstyle-szabálysértés.
+- JaCoCo lefedettségmérés és jelentéskészítés előkészítése.
+- A teljes mvn clean install parancs sikeresen lefutott.
+- Lefedettségi eredmény még nincs; a tesztek és a 80%-os
+  minimum ellenőrzése a játéklogika fejlesztésével készülnek el.
