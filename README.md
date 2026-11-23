@@ -45,3 +45,7 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - .gitignore beállítása.
 - Első commit és feltöltés GitHubra.
 - Kezdeti projektdokumentáció elkészítése.
+- - JUnit 5, Mockito és Logback függőségek hozzáadása.
+- A Java-fordító és a tesztfuttató Maven-plugin beállítása.
+- A Maven-beállítások ellenőrzése: mvn clean test – sikeres.
+  Játékkód és egységtesztek még nincsenek.
