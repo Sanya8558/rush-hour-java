@@ -11,9 +11,26 @@ Elkészült:
 - Java 21 Maven projektalap.
 - Git-verziókezelés és GitHub-tároló.
 - Az IDE-beállításokat és buildkimenetet kizáró .gitignore.
+- Main belépési pont és Game.start() indítás.
+- Futtatható JAR készítése a szükséges könyvtárakkal együtt.
 
 A játékfunkciók még fejlesztés alatt állnak.
-A projekt jelenleg nem tartalmaz futtatható játékot.
+A program már elindítható, jelenleg üdvözlő üzenetet ír ki.
+A játékszabályok és a felhasználói parancsok még nem készültek el.
+
+## Fordítás és indítás
+
+Java 21 és Maven szükséges. A projekt mappájában:
+
+```shell
+mvn clean package
+java -jar target/rush-hour-java-1.0-SNAPSHOT-jar-with-dependencies.jar
+```
+
+IntelliJ-ben a Main osztály futtatásával is elindítható.
+
+A Main létrehozza a Game objektumot és meghívja annak start() metódusát.
+A játékmenetet a továbbiakban ebben az objektumban alakítjuk ki.
 
 ## Tervezett működés
 
@@ -49,3 +66,6 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - A Java-fordító és a tesztfuttató Maven-plugin beállítása.
 - A Maven-beállítások ellenőrzése: mvn clean test – sikeres.
   Játékkód és egységtesztek még nincsenek.
+- Main és Game osztályok létrehozása.
+- JAR és Assembly plugin beállítása.
+- Sikeres csomagolás és a JAR kézi indításának ellenőrzése.
