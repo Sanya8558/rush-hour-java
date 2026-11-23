@@ -13,6 +13,7 @@ Elkészült:
 - Az IDE-beállításokat és buildkimenetet kizáró .gitignore.
 - Main belépési pont és Game.start() indítás.
 - Futtatható JAR készítése a szükséges könyvtárakkal együtt.
+- Automatikus kódstílus-ellenőrzés Checkstyle használatával.
 
 A játékfunkciók még fejlesztés alatt állnak.
 A program már elindítható, jelenleg üdvözlő üzenetet ír ki.
@@ -69,3 +70,6 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - Main és Game osztályok létrehozása.
 - JAR és Assembly plugin beállítása.
 - Sikeres csomagolás és a JAR kézi indításának ellenőrzése.
+- Checkstyle beállítása saját kódstílus-szabályokkal.
+- A kódellenőrzés a Maven build részeként automatikusan lefut.
+- Ellenőrzés: mvn clean package – sikeres, 0 Checkstyle-szabálysértés.
