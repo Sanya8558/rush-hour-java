@@ -14,6 +14,7 @@ Elkészült:
 - Main belépési pont és Game.start() indítás.
 - Futtatható JAR készítése a szükséges könyvtárakkal együtt.
 - Automatikus kódstílus-ellenőrzés Checkstyle használatával.
+- Pozíciók és járművek modellezése: Position, Orientation és Vehicle.
 
 A játékfunkciók még fejlesztés alatt állnak.
 A program már elindítható, jelenleg üdvözlő üzenetet ír ki.
@@ -77,3 +78,14 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - A teljes mvn clean install parancs sikeresen lefutott.
 - Lefedettségi eredmény még nincs; a tesztek és a 80%-os
   minimum ellenőrzése a játéklogika fejlesztésével készülnek el.
+
+### 2026. november 24.
+
+- Orientation enum létrehozása a vízszintes és függőleges irányhoz.
+- Position record létrehozása nullától számozott koordinátákkal.
+- Vehicle record létrehozása azonosítóval, iránnyal, hosszal és pozícióval.
+- Alapellenőrzések: negatív koordináta, hibás azonosító,
+  hiányzó irány vagy pozíció és nem pozitív hossz elutasítása.
+- Ellenőrzés: mvn clean test – sikeres fordítás, 0 Checkstyle-hiba.
+  Egységtesztek még nem készültek.
+- 
