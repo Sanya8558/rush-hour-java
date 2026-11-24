@@ -87,8 +87,11 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - Alapellenőrzések: negatív koordináta, hibás azonosító,
   hiányzó irány vagy pozíció és nem pozitív hossz elutasítása.
 - Ellenőrzés: mvn clean test – sikeres fordítás, 0 Checkstyle-hiba.
-  Egységtesztek még nem készültek.
+  A táblahatárok ellenőrzéséhez már hat egységteszt készült.
 - Side és Exit típusok létrehozása a céljárművek kijárataihoz.
 - Board adatmodell létrehozása módosíthatatlan jármű- és kijáratlistákkal.
 - Az eddigi Java-kód rövid kommenteket kapott.
 - Ellenőrzés: mvn clean test – sikeres fordítás és Checkstyle-ellenőrzés.
+- BoardValidator létrehozása a járművek táblahatárainak ellenőrzésére.
+- Hat JUnit-teszt a szabályos és hibás elhelyezések ellenőrzésére.
+- Ellenőrzés: mvn clean test – 6 sikeres teszt, 0 hiba.
