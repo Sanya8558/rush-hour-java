@@ -14,11 +14,20 @@ Elkészült:
 - Main belépési pont és Game.start() indítás.
 - Futtatható JAR készítése a szükséges könyvtárakkal együtt.
 - Automatikus kódstílus-ellenőrzés Checkstyle használatával.
+- JaCoCo lefedettségmérés és jelentéskészítés előkészítése.
 - Pozíciók és járművek modellezése: Position, Orientation és Vehicle.
+- A tábla és kijáratok modellezése: Board, Side és Exit.
+- A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
+- Tíz sikeres egységteszt a pályaellenőrzés eddig elkészült részeihez.
+- Rövid magyar magyarázó kommentek a Java-kódban.
 
-A játékfunkciók még fejlesztés alatt állnak.
 A program már elindítható, jelenleg üdvözlő üzenetet ír ki.
-A játékszabályok és a felhasználói parancsok még nem készültek el.
+A pályaellenőrzés külön osztályban működik, a program indításába
+még nincs bekötve.
+
+A céljárművek és kijárataik ellenőrzése, a lépések kezelése,
+a győzelem felismerése és a felhasználói parancsok még nem készültek el.
+A 80%-os lefedettségi minimum automatikus ellenőrzése még nincs beállítva.
 
 ## Fordítás és indítás
 
@@ -95,3 +104,8 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - BoardValidator létrehozása a járművek táblahatárainak ellenőrzésére.
 - Hat JUnit-teszt a szabályos és hibás elhelyezések ellenőrzésére.
 - Ellenőrzés: mvn clean test – 6 sikeres teszt, 0 hiba.
+- - A pályaellenőrzés bővítése az ismétlődő járműazonosítók
+    és az átfedő járművek elutasításával.
+- Négy új teszt: ismétlődő azonosító, kereszteződő és párhuzamosan
+  átfedő járművek, valamint szabályos elhelyezés téglalap alakú táblán.
+- Ellenőrzés: mvn clean test – 10 sikeres teszt, 0 hiba.

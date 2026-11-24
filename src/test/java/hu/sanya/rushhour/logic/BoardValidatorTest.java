@@ -68,4 +68,48 @@ class BoardValidatorTest {
     void rejectsMissingBoard() {
         assertThrows(NullPointerException.class, () -> validator.validate(null));
     }
+    @Test
+    void rejectsDuplicateIdentifiers() {
+        // A járművek nem fedik egymást, kizárólag az azonosítójuk hibás.
+        Board board = new Board(6, 6, List.of(
+                new Vehicle('A', Orientation.HORIZONTAL, 2, new Position(0, 0)),
+                new Vehicle('A', Orientation.HORIZONTAL, 2, new Position(2, 0))
+        ), List.of());
+
+        assertThrows(IllegalArgumentException.class, () -> validator.validate(board));
+    }
+
+    @Test
+    void rejectsCrossingVehicles() {
+        // A vízszintes és függőleges jármű közös mezője a (2, 2).
+        Board board = new Board(6, 6, List.of(
+                new Vehicle('A', Orientation.HORIZONTAL, 3, new Position(2, 1)),
+                new Vehicle('B', Orientation.VERTICAL, 3, new Position(1, 2))
+        ), List.of());
+
+        assertThrows(IllegalArgumentException.class, () -> validator.validate(board));
+    }
+
+    @Test
+    void rejectsOverlappingParallelVehicles() {
+        // Azonos irányú járművek sem foglalhatják el ugyanazt a mezőt.
+        Board board = new Board(6, 6, List.of(
+                new Vehicle('A', Orientation.HORIZONTAL, 3, new Position(0, 0)),
+                new Vehicle('B', Orientation.HORIZONTAL, 2, new Position(0, 2))
+        ), List.of());
+
+        assertThrows(IllegalArgumentException.class, () -> validator.validate(board));
+    }
+
+    @Test
+    void acceptsAdjacentVehiclesOnRectangularBoard() {
+        // Az egymás melletti járművek szabályosak; a tábla nem feltétlenül négyzetes.
+        Board board = new Board(4, 7, List.of(
+                new Vehicle('A', Orientation.HORIZONTAL, 2, new Position(0, 0)),
+                new Vehicle('B', Orientation.HORIZONTAL, 3, new Position(0, 2)),
+                new Vehicle('C', Orientation.VERTICAL, 3, new Position(1, 6))
+        ), List.of());
+
+        assertDoesNotThrow(() -> validator.validate(board));
+    }
 }
