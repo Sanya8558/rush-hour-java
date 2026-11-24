@@ -88,4 +88,7 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
   hiányzó irány vagy pozíció és nem pozitív hossz elutasítása.
 - Ellenőrzés: mvn clean test – sikeres fordítás, 0 Checkstyle-hiba.
   Egységtesztek még nem készültek.
-- 
+- Side és Exit típusok létrehozása a céljárművek kijárataihoz.
+- Board adatmodell létrehozása módosíthatatlan jármű- és kijáratlistákkal.
+- Az eddigi Java-kód rövid kommenteket kapott.
+- Ellenőrzés: mvn clean test – sikeres fordítás és Checkstyle-ellenőrzés.

@@ -1,5 +1,6 @@
 package hu.sanya.rushhour;
 
+// A játékmenet vezérlője; egyelőre csak az induló üzeneteket írja ki.
 public class Game {
 
     public void start() {
