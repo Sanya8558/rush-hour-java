@@ -131,3 +131,9 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - Osztályonként legalább 80% sorlefedettség előírása a logic csomagra.
 - Ellenőrzés: mvn clean install – 23 sikeres teszt,
   teljesült lefedettségi követelmény és sikeres build.
+- Refaktorálás gyakorlása: a csomagnevek egyszerűsítése
+    rushhour, rushhour.model és rushhour.logic nevekre.
+- A Maven projektazonosító, a belépési pontok és a JaCoCo-szűrő frissítése.
+- Ellenőrzés: 23 sikeres teszt, teljesült lefedettségi követelmény
+  és sikeres mvn clean install.
+- A futtatható JAR indítása sikeres; a program működése változatlan.

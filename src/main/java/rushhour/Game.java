@@ -1,4 +1,4 @@
-package hu.sanya.rushhour;
+package rushhour;
 
 // A játékmenet vezérlője; egyelőre csak az induló üzeneteket írja ki.
 public class Game {

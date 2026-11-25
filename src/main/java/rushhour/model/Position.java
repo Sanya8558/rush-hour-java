@@ -1,4 +1,4 @@
-package hu.sanya.rushhour.model;
+package rushhour.model;
 
 // Megváltoztathatatlan táblapozíció; a sor és az oszlop számozása nullától indul.
 public record Position(int row, int column) {

@@ -5,7 +5,7 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>hu.sanya.rushhour</groupId>
+    <groupId>rushhour</groupId>
     <artifactId>rush-hour-java</artifactId>
     <version>1.0-SNAPSHOT</version>
 
@@ -59,7 +59,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>hu.sanya.rushhour.Main</mainClass>
+                            <mainClass>rushhour.Main</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
@@ -72,7 +72,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>hu.sanya.rushhour.Main</mainClass>
+                            <mainClass>rushhour.Main</mainClass>
                         </manifest>
                     </archive>
                     <descriptorRefs>
@@ -140,7 +140,7 @@
                                 <rule>
                                     <element>CLASS</element>
                                     <includes>
-                                        <include>hu.sanya.rushhour.logic.*</include>
+                                        <include>rushhour.logic.*</include>
                                     </includes>
                                     <limits>
                                         <limit>

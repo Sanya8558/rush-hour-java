@@ -1,9 +1,9 @@
-package hu.sanya.rushhour.logic;
+package rushhour.logic;
 
-import hu.sanya.rushhour.model.Board;
-import hu.sanya.rushhour.model.Orientation;
-import hu.sanya.rushhour.model.Position;
-import hu.sanya.rushhour.model.Vehicle;
+import rushhour.model.Board;
+import rushhour.model.Orientation;
+import rushhour.model.Position;
+import rushhour.model.Vehicle;
 
 import java.util.HashSet;
 import java.util.Objects;

@@ -1,4 +1,4 @@
-package hu.sanya.rushhour.model;
+package rushhour.model;
 
 // A tábla négy oldala, amelyek valamelyikén kijárat helyezkedhet el.
 public enum Side {

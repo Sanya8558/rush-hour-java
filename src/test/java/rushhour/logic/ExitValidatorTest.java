@@ -1,11 +1,11 @@
-package hu.sanya.rushhour.logic;
+package rushhour.logic;
 
-import hu.sanya.rushhour.model.Board;
-import hu.sanya.rushhour.model.Exit;
-import hu.sanya.rushhour.model.Orientation;
-import hu.sanya.rushhour.model.Position;
-import hu.sanya.rushhour.model.Side;
-import hu.sanya.rushhour.model.Vehicle;
+import rushhour.model.Board;
+import rushhour.model.Exit;
+import rushhour.model.Orientation;
+import rushhour.model.Position;
+import rushhour.model.Side;
+import rushhour.model.Vehicle;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

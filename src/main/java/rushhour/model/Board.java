@@ -1,4 +1,4 @@
-package hu.sanya.rushhour.model;
+package rushhour.model;
 
 import java.util.List;
 import java.util.Objects;
