@@ -18,15 +18,16 @@ Elkészült:
 - Pozíciók és járművek modellezése: Position, Orientation és Vehicle.
 - A tábla és kijáratok modellezése: Board, Side és Exit.
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
-- Tíz sikeres egységteszt a pályaellenőrzés eddig elkészült részeihez.
-- Rövid magyar magyarázó kommentek a Java-kódban.
 - A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
+- A BoardValidator és az ExitValidator összekötése.
+- 23 sikeres egységteszt a pályaellenőrzéshez.
+- Rövid magyar magyarázó kommentek a Java-kódban.
 
 A program már elindítható, jelenleg üdvözlő üzenetet ír ki.
-A pályaellenőrzés külön osztályban működik, a program indításába
-még nincs bekötve.
+A BoardValidator a járművek elhelyezése mellett a céljárműveket
+és kijárataikat is ellenőrzi. A pályaellenőrzés a program
+indításába még nincs bekötve.
 
-A kijáratellenőrzés még nincs bekötve a BoardValidator működésébe.
 A lépések kezelése, a győzelem felismerése és a felhasználói
 parancsok még nem készültek el.
 A 80%-os lefedettségi minimum automatikus ellenőrzése még nincs beállítva.
@@ -119,3 +120,8 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
   való egyezésének ellenőrzése.
 - Tizenkét új tesztmetódus a kijárati szabályokhoz.
 - Ellenőrzés: mvn clean test – összesen 22 sikeres teszt, 0 hiba.
+- A BoardValidator és az ExitValidator összekötése.
+- A szabályos tesztpályák kiegészítése kijáratokkal.
+- Új teszt annak ellenőrzésére, hogy a BoardValidator
+  elutasítja a kijáratok nélküli pályát.
+- Ellenőrzés: mvn clean test – 23 sikeres teszt, 0 hiba.

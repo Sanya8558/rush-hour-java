@@ -9,8 +9,11 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
-// A járművek táblahatárait, azonosítóit és átfedéseit ellenőrzi.
+// A járművek elhelyezését ellenőrzi, majd meghívja a kijáratellenőrzőt.
 public class BoardValidator {
+
+    // A kijáratok szabályait külön ellenőrző objektum kezeli.
+    private final ExitValidator exitValidator = new ExitValidator();
 
     public void validate(Board board) {
         Objects.requireNonNull(board, "A tábla megadása kötelező.");
@@ -22,7 +25,6 @@ public class BoardValidator {
         for (Vehicle vehicle : board.vehicles()) {
             validateBounds(board, vehicle);
 
-            // Az add hamisat ad vissza, ha az azonosító már szerepelt.
             if (!identifiers.add(vehicle.id())) {
                 throw new IllegalArgumentException(
                         "Ismétlődő járműazonosító: " + vehicle.id());
@@ -30,6 +32,9 @@ public class BoardValidator {
 
             validateOccupiedCells(vehicle, occupied);
         }
+
+        // A járművek elhelyezése után ellenőrizzük a céljárműveket és kijárataikat.
+        exitValidator.validate(board);
     }
 
     // A jármű minden mezőjének a táblán belül kell lennie.

@@ -5,6 +5,8 @@ import hu.sanya.rushhour.model.Orientation;
 import hu.sanya.rushhour.model.Position;
 import hu.sanya.rushhour.model.Vehicle;
 import org.junit.jupiter.api.Test;
+import hu.sanya.rushhour.model.Exit;
+import hu.sanya.rushhour.model.Side;
 
 import java.util.List;
 
@@ -18,11 +20,14 @@ class BoardValidatorTest {
 
     @Test
     void acceptsVehiclesExactlyAtEdges() {
-        // Mindkét jármű pontosan a tábla széléig ér, de nem lóg ki.
+        // Mindkét jármű pontosan a tábla széléig ér, és saját kijárata van.
         Board board = new Board(6, 6, List.of(
                 new Vehicle('A', Orientation.HORIZONTAL, 2, new Position(0, 4)),
                 new Vehicle('B', Orientation.VERTICAL, 3, new Position(3, 0))
-        ), List.of());
+        ), List.of(
+                new Exit('A', Side.RIGHT, 0),
+                new Exit('B', Side.BOTTOM, 0)
+        ));
 
         assertDoesNotThrow(() -> validator.validate(board));
     }
@@ -103,13 +108,26 @@ class BoardValidatorTest {
 
     @Test
     void acceptsAdjacentVehiclesOnRectangularBoard() {
-        // Az egymás melletti járművek szabályosak; a tábla nem feltétlenül négyzetes.
+        // A céljárművek lehetnek egy sorban, egymás kijáratát akadályozva.
         Board board = new Board(4, 7, List.of(
                 new Vehicle('A', Orientation.HORIZONTAL, 2, new Position(0, 0)),
                 new Vehicle('B', Orientation.HORIZONTAL, 3, new Position(0, 2)),
                 new Vehicle('C', Orientation.VERTICAL, 3, new Position(1, 6))
-        ), List.of());
+        ), List.of(
+                new Exit('A', Side.RIGHT, 0),
+                new Exit('B', Side.LEFT, 0)
+        ));
 
         assertDoesNotThrow(() -> validator.validate(board));
+    }
+    @Test
+    void rejectsBoardWithoutExits() {
+        // A járművek elhelyezése szabályos, de a kijáratok hiányoznak.
+        Board board = new Board(6, 6, List.of(
+                new Vehicle('A', Orientation.HORIZONTAL, 2, new Position(2, 0)),
+                new Vehicle('B', Orientation.HORIZONTAL, 2, new Position(4, 3))
+        ), List.of());
+
+        assertThrows(IllegalArgumentException.class, () -> validator.validate(board));
     }
 }
