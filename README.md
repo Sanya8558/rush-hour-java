@@ -20,13 +20,15 @@ Elkészült:
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
 - Tíz sikeres egységteszt a pályaellenőrzés eddig elkészült részeihez.
 - Rövid magyar magyarázó kommentek a Java-kódban.
+- A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
 
 A program már elindítható, jelenleg üdvözlő üzenetet ír ki.
 A pályaellenőrzés külön osztályban működik, a program indításába
 még nincs bekötve.
 
-A céljárművek és kijárataik ellenőrzése, a lépések kezelése,
-a győzelem felismerése és a felhasználói parancsok még nem készültek el.
+A kijáratellenőrzés még nincs bekötve a BoardValidator működésébe.
+A lépések kezelése, a győzelem felismerése és a felhasználói
+parancsok még nem készültek el.
 A 80%-os lefedettségi minimum automatikus ellenőrzése még nincs beállítva.
 
 ## Fordítás és indítás
@@ -73,7 +75,7 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - .gitignore beállítása.
 - Első commit és feltöltés GitHubra.
 - Kezdeti projektdokumentáció elkészítése.
-- - JUnit 5, Mockito és Logback függőségek hozzáadása.
+- JUnit 5, Mockito és Logback függőségek hozzáadása.
 - A Java-fordító és a tesztfuttató Maven-plugin beállítása.
 - A Maven-beállítások ellenőrzése: mvn clean test – sikeres.
   Játékkód és egységtesztek még nincsenek.
@@ -104,8 +106,16 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - BoardValidator létrehozása a járművek táblahatárainak ellenőrzésére.
 - Hat JUnit-teszt a szabályos és hibás elhelyezések ellenőrzésére.
 - Ellenőrzés: mvn clean test – 6 sikeres teszt, 0 hiba.
-- - A pályaellenőrzés bővítése az ismétlődő járműazonosítók
+- A pályaellenőrzés bővítése az ismétlődő járműazonosítók
     és az átfedő járművek elutasításával.
 - Négy új teszt: ismétlődő azonosító, kereszteződő és párhuzamosan
   átfedő járművek, valamint szabályos elhelyezés téglalap alakú táblán.
 - Ellenőrzés: mvn clean test – 10 sikeres teszt, 0 hiba.
+
+### 2026. november 25.
+- ExitValidator létrehozása a céljárművek és kijárataik ellenőrzésére.
+- Mindkét céljárműhöz pontosan egy jármű és egy kijárat szükséges.
+- A kijárat indexének, valamint a jármű irányával és helyzetével
+  való egyezésének ellenőrzése.
+- Tizenkét új tesztmetódus a kijárati szabályokhoz.
+- Ellenőrzés: mvn clean test – összesen 22 sikeres teszt, 0 hiba.
