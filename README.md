@@ -14,7 +14,9 @@ Elkészült:
 - Main belépési pont és Game.start() indítás.
 - Futtatható JAR készítése a szükséges könyvtárakkal együtt.
 - Automatikus kódstílus-ellenőrzés Checkstyle használatával.
-- JaCoCo lefedettségmérés és jelentéskészítés előkészítése.
+- JaCoCo lefedettségmérés és jelentéskészítés.
+- A logic csomag osztályaira külön-külön legalább 80% sorlefedettség
+  automatikus ellenőrzése a Maven verify szakaszában.
 - Pozíciók és járművek modellezése: Position, Orientation és Vehicle.
 - A tábla és kijáratok modellezése: Board, Side és Exit.
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
@@ -30,7 +32,6 @@ indításába még nincs bekötve.
 
 A lépések kezelése, a győzelem felismerése és a felhasználói
 parancsok még nem készültek el.
-A 80%-os lefedettségi minimum automatikus ellenőrzése még nincs beállítva.
 
 ## Fordítás és indítás
 
@@ -125,3 +126,8 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - Új teszt annak ellenőrzésére, hogy a BoardValidator
   elutasítja a kijáratok nélküli pályát.
 - Ellenőrzés: mvn clean test – 23 sikeres teszt, 0 hiba.
+- Az első JaCoCo-jelentés ellenőrzése: a BoardValidator és
+  az ExitValidator sor-, utasítás- és elágazás-lefedettsége 100%.
+- Osztályonként legalább 80% sorlefedettség előírása a logic csomagra.
+- Ellenőrzés: mvn clean install – 23 sikeres teszt,
+  teljesült lefedettségi követelmény és sikeres build.
