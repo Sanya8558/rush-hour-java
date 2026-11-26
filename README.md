@@ -22,7 +22,8 @@ Elkészült:
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
 - A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
 - A BoardValidator és az ExitValidator összekötése.
-- 58 sikeres teszteset a pályaellenőrzéshez és a mozgatáshoz.
+- 61 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
+    és a kezdőpályához.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 - Move adatmodell a jármű azonosítójának és elmozdulásának tárolására.
 - Táblán belüli csúsztatás MoveService használatával:
@@ -30,15 +31,17 @@ Elkészült:
 - Új táblaállapot létrehozása az eredeti állapot módosítása nélkül.
 - A céljárművek kivezetése a saját kijáratukon ExitService használatával.
 - A végső tábla és a nyertes céljármű azonosítójának tárolása ExitResult típusban.
+- Beégetett 6×12-es kezdőpálya DefaultBoardFactory használatával.
+- Konzolos táblakiírás BoardRenderer használatával,
+  sor- és oszlopjelölésekkel, valamint a kijáratok felsorolásával.
+- A kezdőpálya létrehozása, ellenőrzése és megjelenítése a Game.start() metódusban.
 
-A program már elindítható, jelenleg üdvözlő üzenetet ír ki.
-A pályaellenőrzés, a táblán belüli csúsztatás és a céljárművek
-kivezetése külön osztályokban működik. A sikeres kivezetés
-eredménye tartalmazza a nyertes céljármű azonosítóját.
+A program induláskor létrehozza és ellenőrzi a beégetett kezdőpályát,
+majd megjeleníti a táblát és a kijáratokat.
 
-Ezek a funkciók a konzolos játékmenetbe még nincsenek bekötve.
-A felhasználói parancsok, a körváltás és a gépi ellenfél
-még nem készültek el.
+A csúsztatás és a céljárművek kivezetése külön osztályokban működik,
+de felhasználói parancsokkal még nem vezérelhető.
+A parancskezelés, a körváltás és a gépi ellenfél még nem készült el.
 
 
 
@@ -161,3 +164,8 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - 17 új teszteset, összesen 58 sikeres teszteset.
 - A logic csomag mind a négy osztályának sor-, utasítás-
   és elágazás-lefedettsége 100%.
+- DefaultBoardFactory létrehozása három teszttel.
+- BoardRenderer elkészítése a tábla és a kijáratok megjelenítéséhez.
+- A kezdőpálya létrehozásának, ellenőrzésének és kirajzolásának
+  bekötése a Game.start() metódusba.
+- A JAR kézi indításával a kezdőpálya megjelenítésének ellenőrzése.
