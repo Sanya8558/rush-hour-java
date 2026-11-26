@@ -22,21 +22,25 @@ Elkészült:
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
 - A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
 - A BoardValidator és az ExitValidator összekötése.
-- 41 sikeres teszteset a pályaellenőrzéshez és a mozgatáshoz.
+- 58 sikeres teszteset a pályaellenőrzéshez és a mozgatáshoz.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 - Move adatmodell a jármű azonosítójának és elmozdulásának tárolására.
 - Táblán belüli csúsztatás MoveService használatával:
   táblahatár-ellenőrzés, akadályok és átugrás kizárása.
 - Új táblaállapot létrehozása az eredeti állapot módosítása nélkül.
+- A céljárművek kivezetése a saját kijáratukon ExitService használatával.
+- A végső tábla és a nyertes céljármű azonosítójának tárolása ExitResult típusban.
 
 A program már elindítható, jelenleg üdvözlő üzenetet ír ki.
-A BoardValidator a járművek elhelyezését, valamint a céljárműveket
-és kijárataikat ellenőrzi. A MoveService a táblán belüli
-csúsztatást végzi, táblahatár- és akadályellenőrzéssel.
+A pályaellenőrzés, a táblán belüli csúsztatás és a céljárművek
+kivezetése külön osztályokban működik. A sikeres kivezetés
+eredménye tartalmazza a nyertes céljármű azonosítóját.
 
-A pályaellenőrzés és a mozgatás a konzolos játékmenetbe
-még nincs bekötve. A céljármű kivezetése, a győzelem felismerése
-és a felhasználói parancsok még nem készültek el.
+Ezek a funkciók a konzolos játékmenetbe még nincsenek bekötve.
+A felhasználói parancsok, a körváltás és a gépi ellenfél
+még nem készültek el.
+
+
 
 ## Fordítás és indítás
 
@@ -153,3 +157,7 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
   97% elágazás-lefedettség.
 - Ellenőrzés: mvn clean install – sikeres build és teljesült
   lefedettségi követelmény.
+- ExitService és ExitResult létrehozása a kivezetéshez és a győzelem eredményéhez.
+- 17 új teszteset, összesen 58 sikeres teszteset.
+- A logic csomag mind a négy osztályának sor-, utasítás-
+  és elágazás-lefedettsége 100%.
