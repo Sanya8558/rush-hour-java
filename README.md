@@ -35,13 +35,18 @@ Elkészült:
 - Konzolos táblakiírás BoardRenderer használatával,
   sor- és oszlopjelölésekkel, valamint a kijáratok felsorolásával.
 - A kezdőpálya létrehozása, ellenőrzése és megjelenítése a Game.start() metódusban.
+- Konzolos parancskezelés: mozgatás, kivezetés, táblakiírás, súgó és kilépés.
+- Hibás lépés esetén hibaüzenet és az aktuális állapot megőrzése.
+- Sikeres kivezetéskor a győztes megjelenítése és a játék lezárása.
 
-A program induláskor létrehozza és ellenőrzi a beégetett kezdőpályát,
-majd megjeleníti a táblát és a kijáratokat.
 
-A csúsztatás és a céljárművek kivezetése külön osztályokban működik,
-de felhasználói parancsokkal még nem vezérelhető.
-A parancskezelés, a körváltás és a gépi ellenfél még nem készült el.
+A program induláskor létrehozza, ellenőrzi és megjeleníti a kezdőpályát.
+A járművek konzolos parancsokkal mozgathatók, a céljárművek
+a saját kijáratukon kivezethetők. Sikeres kivezetéskor a program
+kiírja a győztest és befejezi a játékot.
+
+Jelenleg minden lépést kézzel adunk meg.
+A körváltás és a gépi ellenfél automatikus lépése még nem készült el.
 
 
 
@@ -169,3 +174,8 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - A kezdőpálya létrehozásának, ellenőrzésének és kirajzolásának
   bekötése a Game.start() metódusba.
 - A JAR kézi indításával a kezdőpálya megjelenítésének ellenőrzése.
+- Konzolos parancskezelés bekötése a Game osztályba.
+- A mozgatás és kivezetés összekapcsolása a felhasználói bemenettel.
+- Kézi próba: akadályozott lépés elutasítása, akadály elmozdítása,
+  sikeres csúsztatás és az A céljármű kivezetése.
+- A győzelmi üzenet és a játék lezárásának ellenőrzése.

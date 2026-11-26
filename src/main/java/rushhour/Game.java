@@ -2,21 +2,135 @@ package rushhour;
 
 import rushhour.logic.BoardValidator;
 import rushhour.logic.DefaultBoardFactory;
+import rushhour.logic.ExitService;
+import rushhour.logic.MoveService;
 import rushhour.model.Board;
+import rushhour.model.ExitResult;
+import rushhour.model.Move;
 import rushhour.ui.BoardRenderer;
 
-// Elindítja a játékot; jelenleg az ellenőrzött kezdőpályát jeleníti meg.
+import java.util.Scanner;
+
+// A konzolos parancsokat a játéklogikához kapcsolja.
+// A körváltás és a gépi ellenfél a következő fejlesztési lépés.
 public class Game {
 
-    public void start() {
-        System.out.println("Üdvözöllek a Rush Hour játékban!");
+    private final MoveService moveService = new MoveService();
+    private final ExitService exitService = new ExitService();
+    private final BoardRenderer renderer = new BoardRenderer();
 
-        // A megjelenítés előtt ellenőrizzük a létrehozott kezdőpályát.
+    public void start() {
         Board board = new DefaultBoardFactory().create();
         new BoardValidator().validate(board);
 
-        System.out.println(new BoardRenderer().render(board));
+        System.out.println("Üdvözöllek a Rush Hour játékban!");
         System.out.println("A = ember, B = gép, a többi betű = mozgatható akadály.");
-        System.out.println("A parancsok kezelése még fejlesztés alatt áll.");
+        System.out.println("Egyelőre minden lépést kézzel adunk meg.");
+        printHelp();
+        System.out.println(renderer.render(board));
+
+        try (Scanner scanner = new Scanner(System.in)) {
+            while (true) {
+                System.out.print("Parancs> ");
+
+                // A bemenet megszűnésekor is szabályosan befejezzük a programot.
+                if (!scanner.hasNextLine()) {
+                    System.out.println("A bemenet lezárult.");
+                    return;
+                }
+
+                String input = scanner.nextLine().trim();
+
+                if (input.isEmpty()) {
+                    continue;
+                }
+
+                if (input.equalsIgnoreCase("quit")) {
+                    System.out.println("Viszlát!");
+                    return;
+                }
+
+                if (input.equalsIgnoreCase("help")) {
+                    printHelp();
+                    continue;
+                }
+
+                if (input.equalsIgnoreCase("board")) {
+                    System.out.println(renderer.render(board));
+                    continue;
+                }
+
+                try {
+                    String[] parts = input.split("\\s+");
+
+                    if (parts.length != 2) {
+                        throw new IllegalArgumentException(
+                                "Két adatot adj meg, például: A 2 vagy exit A.");
+                    }
+
+                    if (parts[0].equalsIgnoreCase("exit")) {
+                        char vehicleId = parseVehicleId(parts[1]);
+                        ExitResult result = exitService.exit(board, vehicleId);
+
+                        System.out.println(renderer.render(result.board()));
+
+                        String winner = result.winnerId() == 'A' ? "Az ember" : "A gép";
+                        System.out.println(winner + " nyert!");
+
+                        // A végső táblán már nincs újabb lépés.
+                        return;
+                    }
+
+                    char vehicleId = parseVehicleId(parts[0]);
+                    int distance = parseDistance(parts[1]);
+
+                    // Csak sikeres lépés után cseréljük le az aktuális táblát.
+                    board = moveService.move(board, new Move(vehicleId, distance));
+                    System.out.println(renderer.render(board));
+                } catch (IllegalArgumentException exception) {
+                    // Hibás parancs vagy tiltott lépés után ugyanonnan folytathatjuk.
+                    System.out.println("Hiba: " + exception.getMessage());
+                }
+            }
+        }
+    }
+
+    // Kisbetűs járműazonosítót is elfogadunk, de csak egyetlen betűt.
+    private char parseVehicleId(String text) {
+        if (text.length() != 1) {
+            throw new IllegalArgumentException(
+                    "A jármű azonosítója egyetlen A–Z közötti betű legyen.");
+        }
+
+        char id = Character.toUpperCase(text.charAt(0));
+
+        if (id < 'A' || id > 'Z') {
+            throw new IllegalArgumentException(
+                    "A jármű azonosítója egyetlen A–Z közötti betű legyen.");
+        }
+
+        return id;
+    }
+
+    // A nem egész vagy túl nagy számot érthető hibaüzenettel utasítjuk el.
+    private int parseDistance(String text) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException(
+                    "A távolság a megengedett int tartományba eső egész szám legyen.");
+        }
+    }
+
+    // Az aktuálisan támogatott parancsok rövid magyarázata.
+    private void printHelp() {
+        System.out.println("Parancsok:");
+        System.out.println("  A 2     - jármű mozgatása a saját tengelye mentén");
+        System.out.println("  C -1    - negatív irányú mozgatás");
+        System.out.println("  exit A  - céljármű teljes kivezetése a saját kijáratán");
+        System.out.println("  board   - a tábla ismételt megjelenítése");
+        System.out.println("  help    - súgó");
+        System.out.println("  quit    - kilépés");
+        System.out.println("Pozitív távolság: jobbra/lefelé; negatív: balra/felfelé.");
     }
 }
