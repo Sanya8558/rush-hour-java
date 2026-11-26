@@ -22,16 +22,21 @@ Elkészült:
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
 - A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
 - A BoardValidator és az ExitValidator összekötése.
-- 23 sikeres egységteszt a pályaellenőrzéshez.
+- 41 sikeres teszteset a pályaellenőrzéshez és a mozgatáshoz.
 - Rövid magyar magyarázó kommentek a Java-kódban.
+- Move adatmodell a jármű azonosítójának és elmozdulásának tárolására.
+- Táblán belüli csúsztatás MoveService használatával:
+  táblahatár-ellenőrzés, akadályok és átugrás kizárása.
+- Új táblaállapot létrehozása az eredeti állapot módosítása nélkül.
 
 A program már elindítható, jelenleg üdvözlő üzenetet ír ki.
-A BoardValidator a járművek elhelyezése mellett a céljárműveket
-és kijárataikat is ellenőrzi. A pályaellenőrzés a program
-indításába még nincs bekötve.
+A BoardValidator a járművek elhelyezését, valamint a céljárműveket
+és kijárataikat ellenőrzi. A MoveService a táblán belüli
+csúsztatást végzi, táblahatár- és akadályellenőrzéssel.
 
-A lépések kezelése, a győzelem felismerése és a felhasználói
-parancsok még nem készültek el.
+A pályaellenőrzés és a mozgatás a konzolos játékmenetbe
+még nincs bekötve. A céljármű kivezetése, a győzelem felismerése
+és a felhasználói parancsok még nem készültek el.
 
 ## Fordítás és indítás
 
@@ -137,3 +142,14 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - Ellenőrzés: 23 sikeres teszt, teljesült lefedettségi követelmény
   és sikeres mvn clean install.
 - A futtatható JAR indítása sikeres; a program működése változatlan.
+
+### 2026. november 26.
+
+- Move és MoveService létrehozása rövid magyar kommentekkel.
+- Csúsztatás mindkét tengely mentén, pozitív és negatív távolsággal.
+- A teljes bejárt terület ellenőrzése az akadályok átugrása ellen.
+- 18 új teszteset a mozgatáshoz, összesen 41 sikeres teszteset.
+- MoveService lefedettség: 100% sor- és utasításlefedettség,
+  97% elágazás-lefedettség.
+- Ellenőrzés: mvn clean install – sikeres build és teljesült
+  lefedettségi követelmény.
