@@ -51,9 +51,12 @@ A járművek konzolos parancsokkal mozgathatók, a céljárművek
 a saját kijáratukon kivezethetők. Sikeres kivezetéskor a program
 kiírja a győztest és befejezi a játékot.
 
-Jelenleg minden lépést kézzel adunk meg.
-A gépi műveletválasztás már elkészült, de a konzolos
-játékmenetbe és a körváltásba még nincs bekötve.
+Az ember és a gép felváltva következik, az ember kezd.
+Sikeres emberi mozgatás után a gép automatikusan választ
+és végrehajt egy szabályos műveletet.
+Hibás parancs, tiltott lépés, súgókérés és táblakiírás
+után az ember köre folytatódik.
+A sikeres kivezetés lezárja a játékot.
 
 
 
@@ -199,3 +202,9 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - Hét új teszt a gépi döntés ellenőrzésére, Mockito használatával.
 - Ellenőrzés: mvn clean install – 78 sikeres teszt,
   teljesült lefedettségi követelmény és sikeres build.
+- A körváltás és az automatikus gépi lépés bekötése a konzolos játékba.
+- Közös eredménykiírás az ember és a gép által kezdeményezett kivezetéshez.
+- Ellenőrzés: mvn clean install – 78 sikeres teszt,
+  teljesült lefedettségi követelmény és sikeres build.
+- Kézi próba: a súgó, táblakiírás és hibás lépések nem váltanak kört;
+  sikeres emberi mozgatás után a gép egyszer lép, majd az ember következik.

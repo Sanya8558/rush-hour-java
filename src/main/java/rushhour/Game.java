@@ -8,16 +8,22 @@ import rushhour.model.Board;
 import rushhour.model.ExitResult;
 import rushhour.model.Move;
 import rushhour.ui.BoardRenderer;
+import rushhour.logic.LegalActionService;
+import rushhour.logic.RandomPlayer;
+import rushhour.model.ExitAction;
+import rushhour.model.GameAction;
 
+import java.util.Optional;
 import java.util.Scanner;
 
-// A konzolos parancsokat a játéklogikához kapcsolja.
-// A körváltás és a gépi ellenfél a következő fejlesztési lépés.
+// A konzolos parancsokat kezeli, és váltogatja az ember és a gép körét.
 public class Game {
 
     private final MoveService moveService = new MoveService();
     private final ExitService exitService = new ExitService();
     private final BoardRenderer renderer = new BoardRenderer();
+    private final LegalActionService legalActionService = new LegalActionService();
+    private final RandomPlayer randomPlayer = new RandomPlayer();
 
     public void start() {
         Board board = new DefaultBoardFactory().create();
@@ -25,12 +31,52 @@ public class Game {
 
         System.out.println("Üdvözöllek a Rush Hour játékban!");
         System.out.println("A = ember, B = gép, a többi betű = mozgatható akadály.");
-        System.out.println("Egyelőre minden lépést kézzel adunk meg.");
+        System.out.println("Az ember kezd, majd felváltva következik a géppel.");
+        System.out.println("Mindkét játékos bármelyik járművet mozgathatja.");
         printHelp();
         System.out.println(renderer.render(board));
 
+        // Csak sikeres mozgatás után adjuk át a következő kört.
+        boolean machineTurn = false;
+
         try (Scanner scanner = new Scanner(System.in)) {
             while (true) {
+
+                if (machineTurn) {
+                    Optional<GameAction> selected = randomPlayer.chooseAction(board);
+
+                    // Ha nincs szabályos művelet, egyik játékos sem tud továbblépni.
+                    if (selected.isEmpty()) {
+                        System.out.println("Nincs szabályos művelet. A játék döntetlen.");
+                        return;
+                    }
+
+                    GameAction action = selected.orElseThrow();
+
+                    if (action instanceof ExitAction exitAction) {
+                        System.out.println("A gép parancsa: exit " + exitAction.vehicleId());
+                        ExitResult result = exitService.exit(board, exitAction.vehicleId());
+                        printWinner(result);
+                        return;
+                    }
+
+                    if (action instanceof Move move) {
+                        System.out.println(
+                                "A gép parancsa: " + move.vehicleId() + " " + move.distance());
+                        board = moveService.move(board, move);
+                        System.out.println(renderer.render(board));
+                    }
+
+                    // Egyetlen gépi művelet után ismét az ember következik.
+                    machineTurn = false;
+                    continue;
+                }
+
+                // A szabályos műveletek mindkét játékos számára azonosak.
+                if (legalActionService.findActions(board).isEmpty()) {
+                    System.out.println("Nincs szabályos művelet. A játék döntetlen.");
+                    return;
+                }
                 System.out.print("Parancs> ");
 
                 // A bemenet megszűnésekor is szabályosan befejezzük a programot.
@@ -72,10 +118,7 @@ public class Game {
                         char vehicleId = parseVehicleId(parts[1]);
                         ExitResult result = exitService.exit(board, vehicleId);
 
-                        System.out.println(renderer.render(result.board()));
-
-                        String winner = result.winnerId() == 'A' ? "Az ember" : "A gép";
-                        System.out.println(winner + " nyert!");
+                        printWinner(result);
 
                         // A végső táblán már nincs újabb lépés.
                         return;
@@ -87,12 +130,24 @@ public class Game {
                     // Csak sikeres lépés után cseréljük le az aktuális táblát.
                     board = moveService.move(board, new Move(vehicleId, distance));
                     System.out.println(renderer.render(board));
+
+                    // Tiltott lépésnél ide nem jutunk el, ezért az ember próbálkozhat újra.
+                    machineTurn = true;
+
                 } catch (IllegalArgumentException exception) {
                     // Hibás parancs vagy tiltott lépés után ugyanonnan folytathatjuk.
                     System.out.println("Hiba: " + exception.getMessage());
                 }
             }
         }
+    }
+
+    // A kivezetett céljármű tulajdonosa nyer, függetlenül attól, ki lépett.
+    private void printWinner(ExitResult result) {
+        System.out.println(renderer.render(result.board()));
+
+        String winner = result.winnerId() == 'A' ? "Az ember" : "A gép";
+        System.out.println(winner + " nyert!");
     }
 
     // Kisbetűs járműazonosítót is elfogadunk, de csak egyetlen betűt.
