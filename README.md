@@ -22,7 +22,7 @@ Elkészült:
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
 - A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
 - A BoardValidator és az ExitValidator összekötése.
-- 61 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
+- 71 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
     és a kezdőpályához.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 - Move adatmodell a jármű azonosítójának és elmozdulásának tárolására.
@@ -38,6 +38,10 @@ Elkészült:
 - Konzolos parancskezelés: mozgatás, kivezetés, táblakiírás, súgó és kilépés.
 - Hibás lépés esetén hibaüzenet és az aktuális állapot megőrzése.
 - Sikeres kivezetéskor a győztes megjelenítése és a játék lezárása.
+- GameAction közös művelettípus a csúsztatáshoz és a kivezetéshez.
+- ExitAction a kivezetési szándék tárolására.
+- LegalActionService a szabályos műveletek járművenkénti összegyűjtésére.
+- A mozdíthatatlan járművek kihagyása és a beragadt pálya felismerése.
 
 
 A program induláskor létrehozza, ellenőrzi és megjeleníti a kezdőpályát.
@@ -179,3 +183,12 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - Kézi próba: akadályozott lépés elutasítása, akadály elmozdítása,
   sikeres csúsztatás és az A céljármű kivezetése.
 - A győzelmi üzenet és a játék lezárásának ellenőrzése.
+
+### 2026. november 27.
+- GameAction interfész létrehozása; a Move és az ExitAction
+  egységesen kezelhető játékműveletként.
+- LegalActionService létrehozása a szabályos csúsztatások
+  és kivezetések összegyűjtésére.
+- Tíz új teszt a műveletlistákhoz, a beragadt pályához,
+  az eredeti állapot megőrzéséhez és az eredmény módosíthatatlanságához.
+- Ellenőrzés: mvn clean install – sikeres build.
