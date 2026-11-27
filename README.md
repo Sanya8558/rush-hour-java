@@ -22,7 +22,7 @@ Elkészült:
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
 - A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
 - A BoardValidator és az ExitValidator összekötése.
-- 71 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
+- 78 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
     és a kezdőpályához.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 - Move adatmodell a jármű azonosítójának és elmozdulásának tárolására.
@@ -42,7 +42,9 @@ Elkészült:
 - ExitAction a kivezetési szándék tárolására.
 - LegalActionService a szabályos műveletek járművenkénti összegyűjtésére.
 - A mozdíthatatlan járművek kihagyása és a beragadt pálya felismerése.
-
+- Véletlenszerű gépi döntés külön RandomPlayer osztályban:
+  először járművet, majd annak szabályos műveletei közül választ.
+- A gépi döntés ellenőrzése Mockito használatával.
 
 A program induláskor létrehozza, ellenőrzi és megjeleníti a kezdőpályát.
 A járművek konzolos parancsokkal mozgathatók, a céljárművek
@@ -50,7 +52,8 @@ a saját kijáratukon kivezethetők. Sikeres kivezetéskor a program
 kiírja a győztest és befejezi a játékot.
 
 Jelenleg minden lépést kézzel adunk meg.
-A körváltás és a gépi ellenfél automatikus lépése még nem készült el.
+A gépi műveletválasztás már elkészült, de a konzolos
+játékmenetbe és a körváltásba még nincs bekötve.
 
 
 
@@ -192,3 +195,7 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - Tíz új teszt a műveletlistákhoz, a beragadt pályához,
   az eredeti állapot megőrzéséhez és az eredmény módosíthatatlanságához.
 - Ellenőrzés: mvn clean install – sikeres build.
+- A RandomPlayer elkészítése a szabályos műveletek közötti választáshoz.
+- Hét új teszt a gépi döntés ellenőrzésére, Mockito használatával.
+- Ellenőrzés: mvn clean install – 78 sikeres teszt,
+  teljesült lefedettségi követelmény és sikeres build.
