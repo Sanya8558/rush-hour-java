@@ -107,7 +107,8 @@ class GameTest {
             System.setIn(new ByteArrayInputStream(commands.getBytes(StandardCharsets.UTF_8)));
             System.setOut(testOutput);
 
-            new Game(randomPlayer).start();
+            // A körváltási tesztek kezdőpályája nem függ a külső fájl tartalmától.
+            new Game(randomPlayer).start(new DefaultBoardFactory().create());
         } finally {
             // Sikertelen teszt esetén is visszaállítjuk az eredeti konzolt.
             System.setIn(originalInput);

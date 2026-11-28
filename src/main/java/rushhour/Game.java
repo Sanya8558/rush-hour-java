@@ -12,6 +12,10 @@ import rushhour.logic.LegalActionService;
 import rushhour.logic.RandomPlayer;
 import rushhour.model.ExitAction;
 import rushhour.model.GameAction;
+import rushhour.io.BoardFileService;
+
+import java.io.IOException;
+import java.nio.file.Path;
 
 import java.util.Optional;
 import java.util.Scanner;
@@ -24,6 +28,7 @@ public class Game {
     private final BoardRenderer renderer = new BoardRenderer();
     private final LegalActionService legalActionService = new LegalActionService();
     private final RandomPlayer randomPlayer;
+    private final BoardFileService boardFileService = new BoardFileService();
 
     // Normál indításkor valódi, véletlenszerűen választó gépi játékost használunk.
     public Game() {
@@ -35,8 +40,13 @@ public class Game {
         this.randomPlayer = java.util.Objects.requireNonNull(randomPlayer);
     }
 
+    // Normál indításkor a külső fájlból próbáljuk betölteni a kezdőpályát.
     public void start() {
-        Board board = new DefaultBoardFactory().create();
+        start(loadInitialBoard());
+    }
+
+    // A tesztek közvetlenül megadhatják a kezdőpályát, külső fájl nélkül.
+    void start(Board board) {
         new BoardValidator().validate(board);
 
         System.out.println("Üdvözöllek a Rush Hour játékban!");
@@ -149,6 +159,21 @@ public class Game {
                     System.out.println("Hiba: " + exception.getMessage());
                 }
             }
+        }
+    }
+
+    // Hiányzó, olvashatatlan vagy hibás pályafájlnál a beégetett pályát használjuk.
+    private Board loadInitialBoard() {
+        Path path = Path.of("boards", "default.txt");
+
+        try {
+            Board board = boardFileService.load(path);
+            System.out.println("Kezdőpálya betöltve: " + path);
+            return board;
+        } catch (IOException | IllegalArgumentException exception) {
+            System.out.println("A kezdőpálya nem tölthető be: " + exception.getMessage());
+            System.out.println("A beégetett alapértelmezett pályával indulunk.");
+            return new DefaultBoardFactory().create();
         }
     }
 

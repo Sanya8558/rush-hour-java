@@ -62,7 +62,10 @@ után az ember köre folytatódik.
 
 A szöveges pályaleírás feldolgozása, valamint a pályák UTF-8
 szövegfájlból történő betöltése és fájlba mentése elkészült.
-A fájlkezelés bekötése a konzolos játékba még hátravan.
+Induláskor a program a boards/default.txt fájlból tölti be a pályát.
+Hiányzó, olvashatatlan vagy hibás fájl esetén hibaüzenetet ír ki,
+majd a beégetett alapértelmezett pályával indul.
+A játék közbeni mentési és betöltési parancsok még nem készültek el.
 
 
 
@@ -237,3 +240,8 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - A JaCoCo 80%-os sorlefedettségi követelményének kiterjesztése
   a rushhour.io csomag osztályaira.
 - Sikeres mvn clean install.
+- A kezdőpálya fájlból történő betöltésének bekötése a Game osztályba.
+- Alapértelmezett pálya használata sikertelen betöltés esetén.
+- A körváltási tesztek függetlenítése a külső kezdőfájltól.
+- Ellenőrzés: 116 sikeres teszt és sikeres mvn clean install.
+- Kézi indulási próba érvényes, hiányzó és hibás pályafájllal.
