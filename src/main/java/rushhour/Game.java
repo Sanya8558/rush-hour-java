@@ -127,11 +127,35 @@ public class Game {
                 }
 
                 try {
-                    String[] parts = input.split("\\s+");
+                    // Csak a parancsot választjuk le; a fájlútvonal szóközt is tartalmazhat.
+                    String[] parts = input.split("\\s+", 2);
 
                     if (parts.length != 2) {
                         throw new IllegalArgumentException(
-                                "Két adatot adj meg, például: A 2 vagy exit A.");
+                                "Két adatot adj meg, például: A 2, exit A vagy save boards/mentes.txt.");
+                    }
+
+                    if (parts[0].equalsIgnoreCase("save")) {
+                        Path path = Path.of(parts[1]);
+                        boardFileService.save(path, board);
+                        System.out.println("Pálya elmentve: " + path);
+
+                        // A mentés nem adja át a kört a gépnek.
+                        continue;
+                    }
+
+                    if (parts[0].equalsIgnoreCase("load")) {
+                        Path path = Path.of(parts[1]);
+
+                        // Az aktuális táblát csak sikeres beolvasás után cseréljük le.
+                        Board loadedBoard = boardFileService.load(path);
+                        board = loadedBoard;
+
+                        System.out.println("Pálya betöltve: " + path);
+                        System.out.println(renderer.render(board));
+
+                        // A betöltött pályán az ember folytatja a játékot.
+                        continue;
                     }
 
                     if (parts[0].equalsIgnoreCase("exit")) {
@@ -154,8 +178,8 @@ public class Game {
                     // Tiltott lépésnél ide nem jutunk el, ezért az ember próbálkozhat újra.
                     machineTurn = true;
 
-                } catch (IllegalArgumentException exception) {
-                    // Hibás parancs vagy tiltott lépés után ugyanonnan folytathatjuk.
+                } catch (IOException | IllegalArgumentException exception) {
+                    // Hibás parancs, tiltott lépés vagy fájlhiba után folytathatjuk.
                     System.out.println("Hiba: " + exception.getMessage());
                 }
             }
@@ -222,5 +246,7 @@ public class Game {
         System.out.println("  help    - súgó");
         System.out.println("  quit    - kilépés");
         System.out.println("Pozitív távolság: jobbra/lefelé; negatív: balra/felfelé.");
+        System.out.println("  save boards/mentes.txt - az aktuális pálya mentése");
+        System.out.println("  load boards/mentes.txt - pálya betöltése, az ember következik");
     }
 }

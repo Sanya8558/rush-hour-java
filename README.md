@@ -22,7 +22,7 @@ Elkészült:
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
 - A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
 - A BoardValidator és az ExitValidator összekötése.
-- 116 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
+- 120 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
     és a kezdőpályához.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 - Move adatmodell a jármű azonosítójának és elmozdulásának tárolására.
@@ -65,9 +65,11 @@ szövegfájlból történő betöltése és fájlba mentése elkészült.
 Induláskor a program a boards/default.txt fájlból tölti be a pályát.
 Hiányzó, olvashatatlan vagy hibás fájl esetén hibaüzenetet ír ki,
 majd a beégetett alapértelmezett pályával indul.
-A játék közbeni mentési és betöltési parancsok még nem készültek el.
 
-
+Játék közben a save és load parancsokkal menthető és betölthető
+a pálya. Ezek nem számítanak lépésnek; utánuk az ember következik.
+Sikertelen betöltés esetén az aktuális pálya változatlan marad.
+A mentés a pálya adatait tárolja, nem a teljes játékállapotot.
 
 ## Fordítás és indítás
 
@@ -81,7 +83,19 @@ java -jar target/rush-hour-java-1.0-SNAPSHOT-jar-with-dependencies.jar
 IntelliJ-ben a Main osztály futtatásával is elindítható.
 
 A Main létrehozza a Game objektumot és meghívja annak start() metódusát.
-A játékmenetet a továbbiakban ebben az objektumban alakítjuk ki.
+A játékmenetet a Game osztály vezérli.
+
+### Pálya mentése és betöltése
+
+Az alábbi parancsokat a futó játék `Parancs>` sorában adjuk meg:
+
+- `save boards/mentes.txt`: az aktuális pálya mentése.
+- `load boards/mentes.txt`: pálya betöltése.
+
+A célmappának léteznie kell. A mentés a meglévő fájlt felülírja.
+A szóközt tartalmazó útvonalakat idézőjelek nélkül adjuk meg.
+
+
 
 ## Tervezett működés
 
@@ -245,3 +259,8 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - A körváltási tesztek függetlenítése a külső kezdőfájltól.
 - Ellenőrzés: 116 sikeres teszt és sikeres mvn clean install.
 - Kézi indulási próba érvényes, hiányzó és hibás pályafájllal.
+- A save és load parancsok bekötése a konzolos játékba.
+- Négy új teszt a mentéshez, betöltéshez és a fájlhibák kezeléséhez.
+- Ellenőrzés: 120 sikeres teszt és sikeres mvn clean install.
+- Kézi próba: mentés, emberi és gépi lépés, majd az elmentett
+  pálya visszatöltése körváltás nélkül.
