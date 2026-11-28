@@ -22,7 +22,7 @@ Elkészült:
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
 - A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
 - A BoardValidator és az ExitValidator összekötése.
-- 82 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
+- 106 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
     és a kezdőpályához.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 - Move adatmodell a jármű azonosítójának és elmozdulásának tárolására.
@@ -45,6 +45,9 @@ Elkészült:
 - Véletlenszerű gépi döntés külön RandomPlayer osztályban:
   először járművet, majd annak szabályos műveletei közül választ.
 - A gépi döntés ellenőrzése Mockito használatával.
+- Szöveges pályaformátum és mintapálya a boards/default.txt fájlban.
+- Pályaleírás átalakítása Board objektummá és vissza a BoardTextCodec segítségével.
+- A szöveges formátum és a betöltött pálya szabályosságának ellenőrzése.
 
 A program induláskor létrehozza, ellenőrzi és megjeleníti a kezdőpályát.
 A járművek konzolos parancsokkal mozgathatók, a céljárművek
@@ -56,7 +59,9 @@ Sikeres emberi mozgatás után a gép automatikusan választ
 és végrehajt egy szabályos műveletet.
 Hibás parancs, tiltott lépés, súgókérés és táblakiírás
 után az ember köre folytatódik.
-A sikeres kivezetés lezárja a játékot.
+
+A szöveges pályaleírás feldolgozása és előállítása már elkészült.
+A tényleges fájlolvasás, fájlírás és ezek bekötése a játékba még hátravan.
 
 
 
@@ -216,3 +221,12 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
   a műveleteket a valódi játéklogika hajtja végre.
 - Ellenőrzés: mvn clean install – 82 sikeres teszt,
   teljesült lefedettségi követelmény és sikeres build.
+
+### 2026. november 28.
+
+- A TXT-pályaformátum meghatározása és a default.txt mintapálya elkészítése.
+- A BoardTextCodec megírása a szöveg és a Board közötti átalakításhoz.
+- A fájlbeli, egytől induló koordináták átváltása a modell indexeire.
+- Huszonnégy új teszteset a szabályos és hibás leírásokra,
+  valamint a mentés utáni visszaolvasás ellenőrzésére.
+- Sikeres mvn clean install.

@@ -1,0 +1,12 @@
+# A tábla mérete: sorok és oszlopok
+BOARD 6 12
+
+# Jármű: azonosító, irány, hossz, kezdősor, kezdőoszlop
+VEHICLE A HORIZONTAL 2 3 2
+VEHICLE B HORIZONTAL 2 4 10
+VEHICLE C VERTICAL 3 2 6
+VEHICLE D VERTICAL 2 4 8
+
+# Kijárat: céljármű, oldal, sor vagy oszlop
+EXIT A RIGHT 3
+EXIT B LEFT 4
