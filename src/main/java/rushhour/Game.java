@@ -23,7 +23,17 @@ public class Game {
     private final ExitService exitService = new ExitService();
     private final BoardRenderer renderer = new BoardRenderer();
     private final LegalActionService legalActionService = new LegalActionService();
-    private final RandomPlayer randomPlayer = new RandomPlayer();
+    private final RandomPlayer randomPlayer;
+
+    // Normál indításkor valódi, véletlenszerűen választó gépi játékost használunk.
+    public Game() {
+        this(new RandomPlayer());
+    }
+
+    // A teszt ugyanebből a csomagból előre megadott gépi választást használhat.
+    Game(RandomPlayer randomPlayer) {
+        this.randomPlayer = java.util.Objects.requireNonNull(randomPlayer);
+    }
 
     public void start() {
         Board board = new DefaultBoardFactory().create();

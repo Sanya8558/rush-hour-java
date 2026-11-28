@@ -22,7 +22,7 @@ Elkészült:
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
 - A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
 - A BoardValidator és az ExitValidator összekötése.
-- 78 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
+- 82 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
     és a kezdőpályához.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 - Move adatmodell a jármű azonosítójának és elmozdulásának tárolására.
@@ -208,3 +208,11 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
   teljesült lefedettségi követelmény és sikeres build.
 - Kézi próba: a súgó, táblakiírás és hibás lépések nem váltanak kört;
   sikeres emberi mozgatás után a gép egyszer lép, majd az ember következik.
+- Négy automatikus teszt a konzolos körváltáshoz és a játék lezárásához.
+- Ellenőrzés, hogy hibás parancs után nincs gépi lépés,
+  sikeres mozgatás után pedig pontosan egyszer következik a gép.
+- Az emberi és gépi kivezetés utáni befejezés ellenőrzése.
+- A tesztekben a gépi választást Mockito rögzíti,
+  a műveleteket a valódi játéklogika hajtja végre.
+- Ellenőrzés: mvn clean install – 82 sikeres teszt,
+  teljesült lefedettségi követelmény és sikeres build.
