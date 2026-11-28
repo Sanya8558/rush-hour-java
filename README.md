@@ -22,7 +22,7 @@ Elkészült:
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
 - A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
 - A BoardValidator és az ExitValidator összekötése.
-- 106 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
+- 116 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
     és a kezdőpályához.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 - Move adatmodell a jármű azonosítójának és elmozdulásának tárolására.
@@ -60,8 +60,9 @@ Sikeres emberi mozgatás után a gép automatikusan választ
 Hibás parancs, tiltott lépés, súgókérés és táblakiírás
 után az ember köre folytatódik.
 
-A szöveges pályaleírás feldolgozása és előállítása már elkészült.
-A tényleges fájlolvasás, fájlírás és ezek bekötése a játékba még hátravan.
+A szöveges pályaleírás feldolgozása, valamint a pályák UTF-8
+szövegfájlból történő betöltése és fájlba mentése elkészült.
+A fájlkezelés bekötése a konzolos játékba még hátravan.
 
 
 
@@ -229,4 +230,10 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - A fájlbeli, egytől induló koordináták átváltása a modell indexeire.
 - Huszonnégy új teszteset a szabályos és hibás leírásokra,
   valamint a mentés utáni visszaolvasás ellenőrzésére.
+- Sikeres mvn clean install.
+- A BoardFileService elkészítése pályafájlok betöltéséhez és mentéséhez.
+- Tíz új fájlkezelési teszt ideiglenes mappával.
+- A hibás pálya mentése nem írja felül a meglévő fájlt.
+- A JaCoCo 80%-os sorlefedettségi követelményének kiterjesztése
+  a rushhour.io csomag osztályaira.
 - Sikeres mvn clean install.

@@ -141,6 +141,7 @@
                                     <element>CLASS</element>
                                     <includes>
                                         <include>rushhour.logic.*</include>
+                                        <include>rushhour.io.*</include>
                                     </includes>
                                     <limits>
                                         <limit>
