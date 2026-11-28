@@ -22,7 +22,7 @@ Elkészült:
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
 - A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
 - A BoardValidator és az ExitValidator összekötése.
-- 120 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
+- 133 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
     és a kezdőpályához.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 - Move adatmodell a jármű azonosítójának és elmozdulásának tárolására.
@@ -48,6 +48,11 @@ Elkészült:
 - Szöveges pályaformátum és mintapálya a boards/default.txt fájlban.
 - Pályaleírás átalakítása Board objektummá és vissza a BoardTextCodec segítségével.
 - A szöveges formátum és a betöltött pálya szabályosságának ellenőrzése.
+- SQLite-adatbáziskezelés a játékosok győzelmeinek tárolásához.
+- PlayerScore adatmodell és ScoreRepository adatbáziskezelő.
+- Győzelmek számának növelése és ranglista lekérdezése.
+- Tizenhárom adatbázisos teszt ideiglenes SQLite-fájlokkal.
+
 
 A program induláskor létrehozza, ellenőrzi és megjeleníti a kezdőpályát.
 A járművek konzolos parancsokkal mozgathatók, a céljárművek
@@ -70,6 +75,10 @@ Játék közben a save és load parancsokkal menthető és betölthető
 a pálya. Ezek nem számítanak lépésnek; utánuk az ember következik.
 Sikertelen betöltés esetén az aktuális pálya változatlan marad.
 A mentés a pálya adatait tárolja, nem a teljes játékállapotot.
+
+Az adatbázisos eredménytárolás és a ranglista lekérdezése elkészült.
+A játékosnév bekérése, a győzelmek automatikus mentése és
+a ranglista konzolos megjelenítése még nincs bekötve a játékba.
 
 ## Fordítás és indítás
 
@@ -264,3 +273,9 @@ A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
 - Ellenőrzés: 120 sikeres teszt és sikeres mvn clean install.
 - Kézi próba: mentés, emberi és gépi lépés, majd az elmentett
   pálya visszatöltése körváltás nélkül.
+- Az SQLite JDBC-függőség hozzáadása.
+- A PlayerScore és ScoreRepository elkészítése.
+- Az ismételt győzelmek, a ranglista sorrendje és az adatok
+  újranyitás utáni megőrzésének tesztelése.
+- Ellenőrzés: 133 sikeres teszt, teljesült lefedettségi
+  követelmény és sikeres mvn clean install.
