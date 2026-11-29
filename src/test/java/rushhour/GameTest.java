@@ -10,7 +10,12 @@ import rushhour.model.Board;
 import rushhour.model.ExitAction;
 import rushhour.model.Move;
 import rushhour.io.BoardFileService;
+import rushhour.io.ScoreRepository;
+import rushhour.model.PlayerScore;
 
+
+import java.sql.SQLException;
+import java.util.List;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -232,6 +237,125 @@ class GameTest {
         verifyNoInteractions(randomPlayer);
     }
 
+    @Test
+    void savesHumanWinAfterHumanExit() throws IOException, SQLException {
+        when(randomPlayer.chooseAction(any(Board.class)))
+                .thenReturn(Optional.of(new Move('D', 1)));
+
+        String output = runGame("C 2\nexit A\n");
+
+        // Ugyanazt az adatbázist nyitjuk meg, amelybe a Game mentett.
+        ScoreRepository repository =
+                new ScoreRepository(directory.resolve("scores.db"));
+
+        assertEquals(
+                List.of(new PlayerScore("Teszt Elek", 1)),
+                repository.findHighScores());
+        assertTrue(output.contains("A győzelmet elmentettük."));
+        verify(randomPlayer).chooseAction(any(Board.class));
+        verifyNoMoreInteractions(randomPlayer);
+    }
+
+    @Test
+    void savesVehicleOwnersWinWhenMachineExitsHumanCar() throws IOException, SQLException {
+        // A gép vezeti ki A-t, de a győzelem az emberhez tartozik.
+        when(randomPlayer.chooseAction(any(Board.class)))
+                .thenReturn(Optional.of(new ExitAction('A')));
+
+        String output = runGame("C 2\n");
+
+        ScoreRepository repository =
+                new ScoreRepository(directory.resolve("scores.db"));
+
+        assertEquals(
+                List.of(new PlayerScore("Teszt Elek", 1)),
+                repository.findHighScores());
+        assertTrue(output.contains("Teszt Elek nyert!"));
+        assertTrue(output.contains("A győzelmet elmentettük."));
+        verify(randomPlayer).chooseAction(any(Board.class));
+        verifyNoMoreInteractions(randomPlayer);
+    }
+
+    @Test
+    void doesNotRecordWinWhenPlayerQuits() throws IOException, SQLException {
+        String output = runGame("quit\n");
+
+        ScoreRepository repository =
+                new ScoreRepository(directory.resolve("scores.db"));
+
+        assertTrue(repository.findHighScores().isEmpty());
+        assertTrue(output.contains("Viszlát!"));
+        assertFalse(output.contains("A győzelmet elmentettük."));
+        verifyNoInteractions(randomPlayer);
+    }
+
+    @Test
+    void savesMachineWinAfterExitingItsOwnCar() throws IOException, SQLException {
+        // A gép először félrehúzza C-t, majd a következő körében kivezeti B-t.
+        when(randomPlayer.chooseAction(any(Board.class)))
+                .thenReturn(
+                        Optional.of(new Move('C', -1)),
+                        Optional.of(new ExitAction('B')));
+
+        // D lefelé mozgatása és A elcsúsztatása után B teljes útja szabad.
+        String output = runGame("D 1\nA 1\n");
+
+        ScoreRepository repository =
+                new ScoreRepository(directory.resolve("scores.db"));
+
+        assertEquals(
+                List.of(new PlayerScore("Gép", 1)),
+                repository.findHighScores());
+        assertTrue(output.contains("A gép parancsa: exit B"));
+        assertTrue(output.contains("Gép nyert!"));
+        assertTrue(output.contains("A győzelmet elmentettük."));
+        assertFalse(output.contains("Teszt Elek nyert!"));
+
+        verify(randomPlayer, org.mockito.Mockito.times(2))
+                .chooseAction(any(Board.class));
+        verifyNoMoreInteractions(randomPlayer);
+    }
+
+    @Test
+    void showsEmptyHighScoresWithoutGivingMachineATurn() {
+        String output = runGame("scores\nquit\n");
+
+        assertTrue(output.contains("Ranglista:"));
+        assertTrue(output.contains("Még nincs mentett győzelem."));
+        assertTrue(output.contains("Viszlát!"));
+        verifyNoInteractions(randomPlayer);
+    }
+
+    @Test
+    void showsSavedHighScoresInOrderWithoutChangingThem() throws IOException, SQLException {
+        // Előre feltöltjük azt az adatbázist, amelyet a játék meg fog nyitni.
+        ScoreRepository repository =
+                new ScoreRepository(directory.resolve("scores.db"));
+
+        repository.recordWin("Bela");
+        repository.recordWin("Anna");
+        repository.recordWin("Anna");
+
+        String output = runGame("scores\nquit\n");
+
+        int firstPlace = output.indexOf("1. Anna - 2 győzelem");
+        int secondPlace = output.indexOf("2. Bela - 1 győzelem");
+
+        assertTrue(output.contains("Ranglista:"));
+        assertTrue(firstPlace >= 0);
+        assertTrue(secondPlace > firstPlace);
+        assertTrue(output.contains("Viszlát!"));
+
+        // A ranglista megtekintése nem módosíthatja a mentett eredményeket.
+        assertEquals(
+                List.of(
+                        new PlayerScore("Anna", 2),
+                        new PlayerScore("Bela", 1)),
+                repository.findHighScores());
+
+        verifyNoInteractions(randomPlayer);
+    }
+
     // Billentyűzet helyett szövegből olvasunk, a konzol kimenetét pedig eltároljuk.
     private String runGame(String commands) {
         return runGameWithInput("Teszt Elek\n" + commands);
@@ -248,8 +372,9 @@ class GameTest {
             System.setIn(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
             System.setOut(testOutput);
 
-            // A tesztek kezdőpályája nem függ a külső fájl tartalmától.
-            new Game(randomPlayer).start(new DefaultBoardFactory().create());
+            // A tesztgyőzelmek külön ideiglenes adatbázisba kerülnek.
+            new Game(randomPlayer, directory.resolve("scores.db"))
+                    .start(new DefaultBoardFactory().create());
         } finally {
             // Sikertelen teszt esetén is visszaállítjuk az eredeti konzolt.
             System.setIn(originalInput);

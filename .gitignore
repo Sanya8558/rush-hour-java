@@ -33,3 +33,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# A helyi játék eredményeit tartalmazó SQLite-adatbázis
+/data/

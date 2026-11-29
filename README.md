@@ -11,9 +11,17 @@ A játék konzolból vezérelhető, az ember és a gép felváltva következik.
 A pályák szövegfájlból betölthetők és fájlba menthetők.
 A program bekéri a játékos nevét, és győzelemkor megjeleníti azt.
 
-Az adatbázisos eredménytárolás és a ranglista lekérdezése külön
-osztályban már elkészült. A győzelmek automatikus mentése és
-a ranglista konzolos megjelenítése még nincs bekötve a játékba.
+Az eredménytárolást és a ranglista lekérdezését a ScoreRepository végzi.
+A program a győztes eredményét automatikusan elmenti a
+data/scores.db SQLite-adatbázisba. Az ismételt győzelmek
+növelik a játékos számlálóját.
+
+A scores paranccsal megjeleníthető a ranglista.
+Megtekintése nem vált kört és nem módosítja az eredményeket.
+Kilépéskor és döntetlennél nem rögzítünk győzelmet.
+
+A data mappa helyi adatokat tartalmaz, ezért a .gitignore kizárja
+a verziókezelésből. A program szükség esetén létrehozza.
 
 Elkészült:
 
@@ -45,7 +53,7 @@ Elkészült:
 - Játékosnév bekérése és ellenőrzése.
 - `PlayerScore` adatmodell és SQLite-alapú `ScoreRepository`.
 - Győzelmek számának növelése és rendezett ranglista lekérdezése.
-- 137 sikeres automatikus teszteset a játéklogikához,
+- 143 sikeres automatikus teszteset a játéklogikához,
   a konzolos működéshez, a fájlkezeléshez és az adatbázishoz.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 
@@ -130,6 +138,7 @@ A név megadása után az alábbi parancsokat a játék
 | `help` | Súgó megjelenítése. |
 | `save boards/mentes.txt` | Az aktuális pálya mentése. |
 | `load boards/mentes.txt` | Pálya betöltése. |
+| `scores` | A mentett győzelmek ranglistájának megjelenítése. |
 | `quit` | Kilépés. |
 
 Pozitív távolság jobbra vagy lefelé, negatív távolság balra
@@ -412,3 +421,12 @@ az adott fejlesztési lépés akkori állapotát mutatják.
 - A névbekérés és a 137 tesztes állapot dokumentálása.
 - A használható parancsok és a TXT-pályaformátum részletes leírása.
 - Az elkészült funkciók és a hátralévő feladatok szétválasztása.
+- A győzelmek automatikus SQLite-mentésének bekötése.
+- A valódi játék és a tesztek adatbázisának elkülönítése.
+- A data mappa kizárása a verziókezelésből.
+- A scores parancs és a konzolos ranglista elkészítése.
+- Hat új teszt a győzelmek mentéséhez, a kilépéshez
+  és a ranglista megjelenítéséhez.
+- Ellenőrzés: 143 sikeres teszt és sikeres mvn clean install.
+- Kézi próba: Saját győzelmem mentése, majd megjelenítése
+  a ranglistában a program újraindítása után.

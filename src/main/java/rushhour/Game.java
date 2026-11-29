@@ -13,12 +13,16 @@ import rushhour.logic.RandomPlayer;
 import rushhour.model.ExitAction;
 import rushhour.model.GameAction;
 import rushhour.io.BoardFileService;
+import rushhour.io.ScoreRepository;
+import rushhour.model.PlayerScore;
+
 
 import java.io.IOException;
 import java.nio.file.Path;
-
+import java.sql.SQLException;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.List;
 
 // A konzolos parancsokat kezeli, és váltogatja az ember és a gép körét.
 public class Game {
@@ -29,15 +33,17 @@ public class Game {
     private final LegalActionService legalActionService = new LegalActionService();
     private final RandomPlayer randomPlayer;
     private final BoardFileService boardFileService = new BoardFileService();
+    private final Path databaseFile;
 
-    // Normál indításkor valódi, véletlenszerűen választó gépi játékost használunk.
+    // Normál indításkor az eredményeket a projekt data mappájában tároljuk.
     public Game() {
-        this(new RandomPlayer());
+        this(new RandomPlayer(), Path.of("data", "scores.db"));
     }
 
-    // A teszt ugyanebből a csomagból előre megadott gépi választást használhat.
-    Game(RandomPlayer randomPlayer) {
+    // A tesztek saját gépi játékost és ideiglenes adatbázisútvonalat adhatnak meg.
+    Game(RandomPlayer randomPlayer, Path databaseFile) {
         this.randomPlayer = java.util.Objects.requireNonNull(randomPlayer);
+        this.databaseFile = java.util.Objects.requireNonNull(databaseFile);
     }
 
     // Normál indításkor a külső fájlból próbáljuk betölteni a kezdőpályát.
@@ -48,6 +54,16 @@ public class Game {
     // A tesztek közvetlenül megadhatják a kezdőpályát, külső fájl nélkül.
     void start(Board board) {
         new BoardValidator().validate(board);
+
+        ScoreRepository scoreRepository;
+
+        try {
+            scoreRepository = new ScoreRepository(databaseFile);
+        } catch (IOException | SQLException exception) {
+            // Ha az eredménytárolás nem készíthető elő, érthető üzenettel leállunk.
+            System.out.println("Az adatbázis nem nyitható meg: " + exception.getMessage());
+            return;
+        }
 
         System.out.println("Üdvözöllek a Rush Hour játékban!");
         System.out.println("A = ember, B = gép, a többi betű = mozgatható akadály.");
@@ -85,7 +101,7 @@ public class Game {
                     if (action instanceof ExitAction exitAction) {
                         System.out.println("A gép parancsa: exit " + exitAction.vehicleId());
                         ExitResult result = exitService.exit(board, exitAction.vehicleId());
-                        printWinner(result, playerName);
+                        printWinner(result, playerName, scoreRepository);
                         return;
                     }
 
@@ -135,6 +151,13 @@ public class Game {
                     continue;
                 }
 
+                if (input.equalsIgnoreCase("scores")) {
+                    printHighScores(scoreRepository);
+
+                    // A ranglista megtekintése nem adja át a kört a gépnek.
+                    continue;
+                }
+
                 try {
                     // Csak a parancsot választjuk le; a fájlútvonal szóközt is tartalmazhat.
                     String[] parts = input.split("\\s+", 2);
@@ -171,7 +194,7 @@ public class Game {
                         char vehicleId = parseVehicleId(parts[1]);
                         ExitResult result = exitService.exit(board, vehicleId);
 
-                        printWinner(result, playerName);
+                        printWinner(result, playerName, scoreRepository);
 
                         // A végső táblán már nincs újabb lépés.
                         return;
@@ -236,12 +259,21 @@ public class Game {
         }
     }
 
-    // A kivezetett céljármű tulajdonosa nyer, függetlenül attól, ki lépett.
-    private void printWinner(ExitResult result, String playerName) {
+    // A kivezetett céljármű tulajdonosát hirdetjük ki, és rögzítjük a győzelmét.
+    private void printWinner(
+            ExitResult result, String playerName, ScoreRepository scoreRepository) {
         System.out.println(renderer.render(result.board()));
 
         String winner = result.winnerId() == 'A' ? playerName : "Gép";
         System.out.println(winner + " nyert!");
+
+        try {
+            scoreRepository.recordWin(winner);
+            System.out.println("A győzelmet elmentettük.");
+        } catch (SQLException exception) {
+            // A meccs véget ért akkor is, ha az eredmény mentése nem sikerült.
+            System.out.println("A győzelem mentése nem sikerült: " + exception.getMessage());
+        }
     }
 
     // Kisbetűs járműazonosítót is elfogadunk, de csak egyetlen betűt.
@@ -270,7 +302,30 @@ public class Game {
                     "A távolság a megengedett int tartományba eső egész szám legyen.");
         }
     }
+    // Az adatbázis által rendezett eredményeket jeleníti meg.
+    private void printHighScores(ScoreRepository scoreRepository) {
+        try {
+            List<PlayerScore> scores = scoreRepository.findHighScores();
 
+            System.out.println("Ranglista:");
+
+            if (scores.isEmpty()) {
+                System.out.println("Még nincs mentett győzelem.");
+                return;
+            }
+
+            int place = 1;
+
+            for (PlayerScore score : scores) {
+                System.out.println(
+                        place + ". " + score.playerName() + " - "
+                                + score.wins() + " győzelem");
+                place++;
+            }
+        } catch (SQLException exception) {
+            System.out.println("A ranglista nem olvasható: " + exception.getMessage());
+        }
+    }
     // Az aktuálisan támogatott parancsok rövid magyarázata.
     private void printHelp() {
         System.out.println("Parancsok:");
@@ -278,6 +333,7 @@ public class Game {
         System.out.println("  C -1    - negatív irányú mozgatás");
         System.out.println("  exit A  - céljármű teljes kivezetése a saját kijáratán");
         System.out.println("  board   - a tábla ismételt megjelenítése");
+        System.out.println("  scores  - a mentett győzelmek ranglistája");
         System.out.println("  help    - súgó");
         System.out.println("  quit    - kilépés");
         System.out.println("Pozitív távolság: jobbra/lefelé; negatív: balra/felfelé.");
