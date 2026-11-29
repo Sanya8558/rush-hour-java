@@ -7,275 +7,408 @@ A projekt egy egyetemi beadandó részeként, lépésenként készül.
 
 ## Jelenlegi állapot
 
+A játék konzolból vezérelhető, az ember és a gép felváltva következik.
+A pályák szövegfájlból betölthetők és fájlba menthetők.
+A program bekéri a játékos nevét, és győzelemkor megjeleníti azt.
+
+Az adatbázisos eredménytárolás és a ranglista lekérdezése külön
+osztályban már elkészült. A győzelmek automatikus mentése és
+a ranglista konzolos megjelenítése még nincs bekötve a játékba.
+
 Elkészült:
-- Java 21 Maven projektalap.
-- Git-verziókezelés és GitHub-tároló.
-- Az IDE-beállításokat és buildkimenetet kizáró .gitignore.
-- Main belépési pont és Game.start() indítás.
+
+- Java 21 Maven projektalap és Git-verziókezelés.
+- GitHub-tároló és az IDE-beállításokat, valamint a buildkimenetet kizáró `.gitignore`.
+- `Main` belépési pont és a játékmenetet vezérlő `Game` osztály.
 - Futtatható JAR készítése a szükséges könyvtárakkal együtt.
 - Automatikus kódstílus-ellenőrzés Checkstyle használatával.
 - JaCoCo lefedettségmérés és jelentéskészítés.
-- A logic csomag osztályaira külön-külön legalább 80% sorlefedettség
-  automatikus ellenőrzése a Maven verify szakaszában.
-- Pozíciók és járművek modellezése: Position, Orientation és Vehicle.
-- A tábla és kijáratok modellezése: Board, Side és Exit.
+- A `rushhour.logic` és `rushhour.io` csomagok osztályaira
+  külön-külön legalább 80% sorlefedettség automatikus ellenőrzése.
+- Módosíthatatlan adatmodellek a pozíciókhoz, járművekhez,
+  táblákhoz, kijáratokhoz és játékműveletekhez.
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
-- A céljárművek és kijárataik ellenőrzése külön ExitValidator osztályban.
-- A BoardValidator és az ExitValidator összekötése.
-- 133 teszteset a pályaellenőrzéshez, mozgatáshoz, kivezetéshez
-    és a kezdőpályához.
-- Rövid magyar magyarázó kommentek a Java-kódban.
-- Move adatmodell a jármű azonosítójának és elmozdulásának tárolására.
-- Táblán belüli csúsztatás MoveService használatával:
-  táblahatár-ellenőrzés, akadályok és átugrás kizárása.
+- A céljárművek és saját kijárataik ellenőrzése.
+- Táblán belüli csúsztatás, a teljes útvonal akadályellenőrzésével.
 - Új táblaállapot létrehozása az eredeti állapot módosítása nélkül.
-- A céljárművek kivezetése a saját kijáratukon ExitService használatával.
-- A végső tábla és a nyertes céljármű azonosítójának tárolása ExitResult típusban.
-- Beégetett 6×12-es kezdőpálya DefaultBoardFactory használatával.
-- Konzolos táblakiírás BoardRenderer használatával,
-  sor- és oszlopjelölésekkel, valamint a kijáratok felsorolásával.
-- A kezdőpálya létrehozása, ellenőrzése és megjelenítése a Game.start() metódusban.
-- Konzolos parancskezelés: mozgatás, kivezetés, táblakiírás, súgó és kilépés.
-- Hibás lépés esetén hibaüzenet és az aktuális állapot megőrzése.
-- Sikeres kivezetéskor a győztes megjelenítése és a játék lezárása.
-- GameAction közös művelettípus a csúsztatáshoz és a kivezetéshez.
-- ExitAction a kivezetési szándék tárolására.
-- LegalActionService a szabályos műveletek járművenkénti összegyűjtésére.
-- A mozdíthatatlan járművek kihagyása és a beragadt pálya felismerése.
-- Véletlenszerű gépi döntés külön RandomPlayer osztályban:
-  először járművet, majd annak szabályos műveletei közül választ.
-- A gépi döntés ellenőrzése Mockito használatával.
-- Szöveges pályaformátum és mintapálya a boards/default.txt fájlban.
-- Pályaleírás átalakítása Board objektummá és vissza a BoardTextCodec segítségével.
-- A szöveges formátum és a betöltött pálya szabályosságának ellenőrzése.
-- SQLite-adatbáziskezelés a játékosok győzelmeinek tárolásához.
-- PlayerScore adatmodell és ScoreRepository adatbáziskezelő.
-- Győzelmek számának növelése és ranglista lekérdezése.
-- Tizenhárom adatbázisos teszt ideiglenes SQLite-fájlokkal.
+- A céljárművek kivezetése és a győztes meghatározása.
+- Beégetett 6×12-es kezdőpálya.
+- Konzolos táblakiírás sor- és oszlopjelölésekkel, valamint a kijáratok felsorolásával.
+- Konzolos parancskezelés és körváltás.
+- A szabályos műveletek járművenkénti összegyűjtése.
+- Véletlenszerű gépi műveletválasztás.
+- Döntetlen felismerése, ha nincs szabályos művelet.
+- Szöveges pályaformátum és mintapálya a `boards/default.txt` fájlban.
+- UTF-8 pályafájlok beolvasása és mentése.
+- Induláskori fájlbetöltés, sikertelen betöltésnél alapértelmezett pálya használata.
+- Játék közbeni `save` és `load` parancsok.
+- Játékosnév bekérése és ellenőrzése.
+- `PlayerScore` adatmodell és SQLite-alapú `ScoreRepository`.
+- Győzelmek számának növelése és rendezett ranglista lekérdezése.
+- 137 sikeres automatikus teszteset a játéklogikához,
+  a konzolos működéshez, a fájlkezeléshez és az adatbázishoz.
+- Rövid magyar magyarázó kommentek a Java-kódban.
 
+## A játék működése
 
-A program induláskor létrehozza, ellenőrzi és megjeleníti a kezdőpályát.
-A járművek konzolos parancsokkal mozgathatók, a céljárművek
-a saját kijáratukon kivezethetők. Sikeres kivezetéskor a program
-kiírja a győztest és befejezi a játékot.
+Az ember céljárműve A, a gépé B. A többi jármű mozgatható akadály.
+Mindkét játékos bármelyik járművet mozgathatja.
 
-Az ember és a gép felváltva következik, az ember kezd.
-Sikeres emberi mozgatás után a gép automatikusan választ
-és végrehajt egy szabályos műveletet.
-Hibás parancs, tiltott lépés, súgókérés és táblakiírás
-után az ember köre folytatódik.
+A járművek csak a saját tengelyük mentén csúszhatnak.
+Egy lépésben több mezővel is elmozdulhatnak, ha a teljes út szabad.
+Nem fordulhatnak el, nem fedhetik egymást, és nem ugorhatnak át egymáson.
 
-A szöveges pályaleírás feldolgozása, valamint a pályák UTF-8
-szövegfájlból történő betöltése és fájlba mentése elkészült.
-Induláskor a program a boards/default.txt fájlból tölti be a pályát.
+Az ember kezd. Sikeres emberi mozgatás után a gép automatikusan
+választ és végrehajt egy szabályos műveletet. Először a szabályos
+művelettel rendelkező járművek közül választ, majd az adott jármű
+lehetséges műveletei közül.
+
+Hibás parancs, tiltott lépés, súgókérés, táblakiírás, mentés és
+betöltés után az ember köre folytatódik.
+
+A céljármű saját kijáratán történő sikeres kivezetése győzelmet jelent.
+A kivezetett céljármű tulajdonosa nyer, függetlenül attól,
+hogy ki kezdeményezte a műveletet. A program kiírja a győztest,
+és befejezi a játékot.
+
+Ha egyik járművel sem végezhető szabályos művelet,
+a játék döntetlennel zárul.
+
+### Játékosnév
+
+A program a `Játékos neve>` felszólításnál kéri be az ember nevét.
+
+- A név nem lehet üres vagy csak szóközökből álló szöveg.
+- A név elején és végén lévő szóközöket eltávolítja.
+- A néven belüli szóközök megmaradnak.
+- A `Gép` név kis- és nagybetűtől függetlenül az automatikus ellenfélnek van fenntartva.
+
+### Kezdőpálya
+
+Induláskor a program a `boards/default.txt` fájlból tölti be,
+ellenőrzi és megjeleníti a pályát.
+
 Hiányzó, olvashatatlan vagy hibás fájl esetén hibaüzenetet ír ki,
 majd a beégetett alapértelmezett pályával indul.
 
-Játék közben a save és load parancsokkal menthető és betölthető
-a pálya. Ezek nem számítanak lépésnek; utánuk az ember következik.
-Sikertelen betöltés esetén az aktuális pálya változatlan marad.
-A mentés a pálya adatait tárolja, nem a teljes játékállapotot.
-
-Az adatbázisos eredménytárolás és a ranglista lekérdezése elkészült.
-A játékosnév bekérése, a győzelmek automatikus mentése és
-a ranglista konzolos megjelenítése még nincs bekötve a játékba.
+A relatív fájlútvonalakat az aktuális munkamappához képest értelmezi.
+A megadott példákhoz a projekt gyökérmappájából indítsuk a programot.
 
 ## Fordítás és indítás
 
-Java 21 és Maven szükséges. A projekt mappájában:
+Java 21 és Maven szükséges.
+
+A projekt mappájában a teljes ellenőrzés és csomagolás:
 
 ```shell
-mvn clean package
+mvn clean install
+```
+
+A függőségeket tartalmazó JAR indítása:
+
+```shell
 java -jar target/rush-hour-java-1.0-SNAPSHOT-jar-with-dependencies.jar
 ```
 
-IntelliJ-ben a Main osztály futtatásával is elindítható.
+IntelliJ-ben a `Main` osztály futtatásával is elindítható.
+A munkamappa itt is a projekt gyökérmappája legyen.
 
-A Main létrehozza a Game objektumot és meghívja annak start() metódusát.
-A játékmenetet a Game osztály vezérli.
+A `Main` létrehozza a `Game` objektumot és meghívja annak
+`start()` metódusát. A játékmenetet a `Game` osztály vezérli.
 
-### Pálya mentése és betöltése
+## Használható parancsok
 
-Az alábbi parancsokat a futó játék `Parancs>` sorában adjuk meg:
+A név megadása után az alábbi parancsokat a játék
+`Parancs>` sorában adhatjuk meg:
 
-- `save boards/mentes.txt`: az aktuális pálya mentése.
-- `load boards/mentes.txt`: pálya betöltése.
+| Parancs | Működés |
+| --- | --- |
+| `A 2` | A mozgatása két mezővel a pozitív irányba. |
+| `C -1` | C mozgatása egy mezővel a negatív irányba. |
+| `exit A` | A teljes kivezetése a saját kijáratán. |
+| `board` | A tábla ismételt megjelenítése. |
+| `help` | Súgó megjelenítése. |
+| `save boards/mentes.txt` | Az aktuális pálya mentése. |
+| `load boards/mentes.txt` | Pálya betöltése. |
+| `quit` | Kilépés. |
 
-A célmappának léteznie kell. A mentés a meglévő fájlt felülírja.
-A szóközt tartalmazó útvonalakat idézőjelek nélkül adjuk meg.
+Pozitív távolság jobbra vagy lefelé, negatív távolság balra
+vagy felfelé jelent mozgást, a jármű rögzített irányától függően.
+Nulla távolság nem megengedett.
 
+### Mentés és betöltés
 
+A célmappának léteznie kell. A mentés létrehozza a fájlt,
+vagy felülírja a már létező fájl tartalmát.
 
-## Tervezett működés
+A szóközt tartalmazó útvonalakat idézőjelek nélkül adjuk meg:
 
-- Tetszőleges pozitív N × M méretű játéktábla.
-- Emberi játékos és véletlen lépéseket választó gépi ellenfél.
-- Rögzített irányú járművek csúsztatása, ütközésvizsgálattal.
-- Két céljármű és saját kijáratok.
-- Pályák betöltése és mentése szövegfájlba.
-- Hiányzó vagy hibás kezdőpályafájl esetén alapértelmezett pálya.
-- Győzelmek tárolása adatbázisban és ranglista megjelenítése.
-- Opcionálisan teljes játékállás mentése és visszatöltése XML-ben.
+```text
+save boards/sajat palya.txt
+load boards/sajat palya.txt
+```
 
-## Technikai követelmények
+Sikertelen betöltés esetén az aktuális pálya változatlan marad.
+Sikeres betöltés után az ember következik.
+
+A TXT-mentés a pálya méretét, járműveit és kijáratait tárolja.
+A játékosnevet és a teljes játékállapotot nem menti.
+Betöltéskor az aktuális játékosnév megmarad.
+
+## A pályafájl formátuma
+
+A pályák UTF-8 kódolású szövegfájlok.
+
+Példa:
+
+```text
+# A tábla mérete: sorok és oszlopok
+BOARD 6 12
+
+# Jármű: azonosító, irány, hossz, kezdősor, kezdőoszlop
+VEHICLE A HORIZONTAL 2 3 2
+VEHICLE B HORIZONTAL 2 4 10
+VEHICLE C VERTICAL 3 2 6
+VEHICLE D VERTICAL 2 4 8
+
+# Kijárat: céljármű, oldal, sor vagy oszlop
+EXIT A RIGHT 3
+EXIT B LEFT 4
+```
+
+A formátum szabályai:
+
+- Az első adatsor a `BOARD` sor, amely a sorok és oszlopok számát adja meg.
+- A `VEHICLE` sor egy jármű adatait tartalmazza.
+- A jármű azonosítója egyetlen nagy A–Z betű.
+- Az irány `HORIZONTAL` vagy `VERTICAL`.
+- A jármű kezdőpozíciója a bal szélső, illetve felső mezője.
+- Az `EXIT` sor a céljármű saját kijáratát adja meg.
+- A kijárati oldal `LEFT`, `RIGHT`, `TOP` vagy `BOTTOM`.
+- Bal és jobb oldali kijáratnál sorszámot, felső és alsó kijáratnál oszlopszámot adunk meg.
+- A fájlban a sorok és oszlopok számozása 1-től indul.
+- Az üres sorokat és a `#` karakterrel kezdődő megjegyzéssorokat kihagyjuk.
+- A kulcsszavakat és az irányokat a példában látható nagybetűs alakban használjuk.
+
+A program a fájl formátuma mellett a pálya szabályosságát is ellenőrzi.
+A mentés az adatokat őrzi meg, az eredeti megjegyzéseket és üres sorokat nem.
+
+## Adatbázisos eredménytárolás
+
+Az adatbáziskezelést a `ScoreRepository` végzi SQLite használatával.
+A `PlayerScore` egy játékos nevét és győzelmeinek számát tartalmazza.
+
+A már elkészült műveletek:
+
+- Első győzelem rögzítése.
+- Meglévő játékos győzelmi számlálójának növelése.
+- Ranglista lekérdezése győzelmek szerint csökkenő sorrendben.
+- Azonos eredménynél név szerinti adatbázisos rendezés.
+- Az adatok megőrzése az adatbázis újranyitása után.
+
+A név elején és végén lévő szóközöket eltávolítjuk.
+Az eltérő kis- és nagybetűs nevek jelenleg külön játékost jelentenek.
+
+A győzelmek automatikus mentése és a ranglista megjelenítése
+a futó játékban még nincs bekötve.
+
+## Tesztelés és kódellenőrzés
+
+A tesztek futtatása:
+
+```shell
+mvn clean test
+```
+
+Teljes build, lefedettségi jelentéssel és minimumellenőrzéssel:
+
+```shell
+mvn clean install
+```
+
+A JaCoCo-jelentés helye:
+
+```text
+target/site/jacoco/index.html
+```
+
+A Checkstyle a Maven `validate` szakaszában ellenőrzi a kódstílust.
+A JaCoCo a `verify` szakaszban ellenőrzi, hogy a `rushhour.logic`
+és `rushhour.io` csomagok osztályai külön-külön elérik-e
+a legalább 80%-os sorlefedettséget.
+
+A `mvn clean test` nem futtatja le a `verify` szakaszt,
+ezért önmagában nem ellenőrzi a lefedettségi minimumot.
+
+A tesztek JUnit 5-öt és Mockitót használnak.
+A fájlkezelési és adatbázisos tesztek ideiglenes mappákban,
+valódi fájlokkal és SQLite-adatbázisokkal dolgoznak.
+
+A legutóbbi teljes ellenőrzés eredménye:
+137 sikeres teszteset, nulla sikertelen teszt, nulla hiba
+és nulla kihagyott teszt.
+
+## Technikai háttér
 
 - Java 21 és Maven.
 - JUnit 5 és Mockito a teszteléshez.
-- Logback a naplózáshoz.
-- Maven JAR és Assembly plugin a futtatható csomag elkészítéséhez.
-- JaCoCo: legalább 80% lefedettség az üzleti logikát tartalmazó osztályokra.
+- SQLite JDBC az adatbázis eléréséhez.
+- Logback-függőség a naplózáshoz; a naplózási hívások bekötése még hátravan.
+- Maven JAR és Assembly plugin a futtatható csomaghoz.
+- JaCoCo a lefedettség méréséhez és ellenőrzéséhez.
 - Checkstyle a kódstílus ellenőrzéséhez.
-- A végleges projekt hibamentesen épüljön a mvn clean install paranccsal.
 
-A felsorolt könyvtárak és ellenőrzések beállítása még folyamatban van.
+## Hátralévő feladatok
+
+- A győzelmek automatikus adatbázisos mentésének bekötése.
+- A ranglista konzolos megjelenítése.
+- A naplózás használatának kialakítása.
+- A teljes feladatkiírás és a végleges működés ellenőrzése.
+- A dokumentáció véglegesítése és a tároló publikussá tétele a beadás előtt.
+- Opcionálisan a teljes játékállás mentése és visszatöltése XML-ben.
 
 ## Fejlesztési napló
 
+A naplóban szereplő tesztszámok és lefedettségi eredmények
+az adott fejlesztési lépés akkori állapotát mutatják.
+
 ### 2026. november 23.
+
 - Maven projektalap létrehozása Java 21 beállítással.
-- .gitignore beállítása.
-- Első commit és feltöltés GitHubra.
+- `.gitignore` beállítása, első commit és feltöltés GitHubra.
 - Kezdeti projektdokumentáció elkészítése.
 - JUnit 5, Mockito és Logback függőségek hozzáadása.
 - A Java-fordító és a tesztfuttató Maven-plugin beállítása.
-- A Maven-beállítások ellenőrzése: mvn clean test – sikeres.
-  Játékkód és egységtesztek még nincsenek.
-- Main és Game osztályok létrehozása.
+- Ellenőrzés: `mvn clean test` – sikeres.
+  Ekkor még nem volt játékkód és egységteszt.
+- `Main` és `Game` osztályok létrehozása.
 - JAR és Assembly plugin beállítása.
 - Sikeres csomagolás és a JAR kézi indításának ellenőrzése.
 - Checkstyle beállítása saját kódstílus-szabályokkal.
-- A kódellenőrzés a Maven build részeként automatikusan lefut.
-- Ellenőrzés: mvn clean package – sikeres, 0 Checkstyle-szabálysértés.
+- Ellenőrzés: `mvn clean package` – sikeres, 0 Checkstyle-szabálysértés.
 - JaCoCo lefedettségmérés és jelentéskészítés előkészítése.
-- A teljes mvn clean install parancs sikeresen lefutott.
-- Lefedettségi eredmény még nincs; a tesztek és a 80%-os
-  minimum ellenőrzése a játéklogika fejlesztésével készülnek el.
+- Sikeres `mvn clean install`.
+- Lefedettségi eredmény és automatikus minimumellenőrzés ekkor még nem volt.
 
 ### 2026. november 24.
 
-- Orientation enum létrehozása a vízszintes és függőleges irányhoz.
-- Position record létrehozása nullától számozott koordinátákkal.
-- Vehicle record létrehozása azonosítóval, iránnyal, hosszal és pozícióval.
+- `Orientation` enum létrehozása a vízszintes és függőleges irányhoz.
+- `Position` record létrehozása nullától számozott koordinátákkal.
+- `Vehicle` record létrehozása azonosítóval, iránnyal, hosszal és pozícióval.
 - Alapellenőrzések: negatív koordináta, hibás azonosító,
   hiányzó irány vagy pozíció és nem pozitív hossz elutasítása.
-- Ellenőrzés: mvn clean test – sikeres fordítás, 0 Checkstyle-hiba.
-  A táblahatárok ellenőrzéséhez már hat egységteszt készült.
-- Side és Exit típusok létrehozása a céljárművek kijárataihoz.
-- Board adatmodell létrehozása módosíthatatlan jármű- és kijáratlistákkal.
-- Az eddigi Java-kód rövid kommenteket kapott.
-- Ellenőrzés: mvn clean test – sikeres fordítás és Checkstyle-ellenőrzés.
-- BoardValidator létrehozása a járművek táblahatárainak ellenőrzésére.
-- Hat JUnit-teszt a szabályos és hibás elhelyezések ellenőrzésére.
-- Ellenőrzés: mvn clean test – 6 sikeres teszt, 0 hiba.
-- A pályaellenőrzés bővítése az ismétlődő járműazonosítók
-    és az átfedő járművek elutasításával.
-- Négy új teszt: ismétlődő azonosító, kereszteződő és párhuzamosan
-  átfedő járművek, valamint szabályos elhelyezés téglalap alakú táblán.
-- Ellenőrzés: mvn clean test – 10 sikeres teszt, 0 hiba.
+- `Side` és `Exit` típusok létrehozása.
+- `Board` adatmodell létrehozása módosíthatatlan jármű- és kijáratlistákkal.
+- Az eddigi Java-kód rövid magyar kommenteket kapott.
+- Sikeres fordítás és Checkstyle-ellenőrzés.
+- `BoardValidator` létrehozása a járművek táblahatárainak ellenőrzésére.
+- Hat JUnit-teszt a szabályos és hibás elhelyezésekhez.
+- Ellenőrzés: 6 sikeres teszt.
+- Az ismétlődő járműazonosítók és az átfedő járművek elutasítása.
+- Négy új teszt az azonosítókhoz, az átfedésekhez és a téglalap alakú táblához.
+- Ellenőrzés: 10 sikeres teszt.
 
 ### 2026. november 25.
-- ExitValidator létrehozása a céljárművek és kijárataik ellenőrzésére.
-- Mindkét céljárműhöz pontosan egy jármű és egy kijárat szükséges.
+
+- `ExitValidator` létrehozása a céljárművek és kijárataik ellenőrzésére.
+- Mindkét céljárműhöz pontosan egy jármű és egy kijárat ellenőrzése.
 - A kijárat indexének, valamint a jármű irányával és helyzetével
-  való egyezésének ellenőrzése.
-- Tizenkét új tesztmetódus a kijárati szabályokhoz.
-- Ellenőrzés: mvn clean test – összesen 22 sikeres teszt, 0 hiba.
-- A BoardValidator és az ExitValidator összekötése.
+  való egyezésének vizsgálata.
+- Tizenkét új teszt a kijárati szabályokhoz.
+- Ellenőrzés: 22 sikeres teszt.
+- A `BoardValidator` és az `ExitValidator` összekötése.
 - A szabályos tesztpályák kiegészítése kijáratokkal.
-- Új teszt annak ellenőrzésére, hogy a BoardValidator
-  elutasítja a kijáratok nélküli pályát.
-- Ellenőrzés: mvn clean test – 23 sikeres teszt, 0 hiba.
-- Az első JaCoCo-jelentés ellenőrzése: a BoardValidator és
-  az ExitValidator sor-, utasítás- és elágazás-lefedettsége 100%.
-- Osztályonként legalább 80% sorlefedettség előírása a logic csomagra.
-- Ellenőrzés: mvn clean install – 23 sikeres teszt,
-  teljesült lefedettségi követelmény és sikeres build.
+- Új teszt a kijáratok nélküli pálya elutasítására.
+- Ellenőrzés: 23 sikeres teszt.
+- A `BoardValidator` és az `ExitValidator` sor-, utasítás-
+  és elágazás-lefedettsége 100%.
+- Osztályonként legalább 80% sorlefedettség előírása a `logic` csomagra.
+- Sikeres `mvn clean install`, teljesült lefedettségi követelmény.
 - Refaktorálás gyakorlása: a csomagnevek egyszerűsítése
-    rushhour, rushhour.model és rushhour.logic nevekre.
+  `rushhour`, `rushhour.model` és `rushhour.logic` nevekre.
 - A Maven projektazonosító, a belépési pontok és a JaCoCo-szűrő frissítése.
-- Ellenőrzés: 23 sikeres teszt, teljesült lefedettségi követelmény
-  és sikeres mvn clean install.
-- A futtatható JAR indítása sikeres; a program működése változatlan.
+- A 23 teszt és a futtatható JAR ellenőrzése az átalakítás után is sikeres.
 
 ### 2026. november 26.
 
-- Move és MoveService létrehozása rövid magyar kommentekkel.
+- `Move` és `MoveService` létrehozása.
 - Csúsztatás mindkét tengely mentén, pozitív és negatív távolsággal.
 - A teljes bejárt terület ellenőrzése az akadályok átugrása ellen.
-- 18 új teszteset a mozgatáshoz, összesen 41 sikeres teszteset.
-- MoveService lefedettség: 100% sor- és utasításlefedettség,
+- 18 új teszteset, összesen 41 sikeres teszteset.
+- `MoveService`: 100% sor- és utasításlefedettség,
   97% elágazás-lefedettség.
-- Ellenőrzés: mvn clean install – sikeres build és teljesült
-  lefedettségi követelmény.
-- ExitService és ExitResult létrehozása a kivezetéshez és a győzelem eredményéhez.
+- Sikeres teljes build és teljesült lefedettségi követelmény.
+- `ExitService` és `ExitResult` létrehozása.
 - 17 új teszteset, összesen 58 sikeres teszteset.
-- A logic csomag mind a négy osztályának sor-, utasítás-
+- Az ekkor meglévő négy logikai osztály sor-, utasítás-
   és elágazás-lefedettsége 100%.
-- DefaultBoardFactory létrehozása három teszttel.
-- BoardRenderer elkészítése a tábla és a kijáratok megjelenítéséhez.
-- A kezdőpálya létrehozásának, ellenőrzésének és kirajzolásának
-  bekötése a Game.start() metódusba.
-- A JAR kézi indításával a kezdőpálya megjelenítésének ellenőrzése.
-- Konzolos parancskezelés bekötése a Game osztályba.
+- `DefaultBoardFactory` létrehozása három teszttel.
+- A tesztkészlet 61 tesztesetre bővült.
+- `BoardRenderer` elkészítése.
+- A kezdőpálya létrehozásának, ellenőrzésének és megjelenítésének bekötése.
+- A JAR kézi indításával a táblakiírás ellenőrzése.
+- Konzolos parancskezelés bekötése a `Game` osztályba.
 - A mozgatás és kivezetés összekapcsolása a felhasználói bemenettel.
 - Kézi próba: akadályozott lépés elutasítása, akadály elmozdítása,
-  sikeres csúsztatás és az A céljármű kivezetése.
+  sikeres csúsztatás és A kivezetése.
 - A győzelmi üzenet és a játék lezárásának ellenőrzése.
 
 ### 2026. november 27.
-- GameAction interfész létrehozása; a Move és az ExitAction
-  egységesen kezelhető játékműveletként.
-- LegalActionService létrehozása a szabályos csúsztatások
-  és kivezetések összegyűjtésére.
-- Tíz új teszt a műveletlistákhoz, a beragadt pályához,
-  az eredeti állapot megőrzéséhez és az eredmény módosíthatatlanságához.
-- Ellenőrzés: mvn clean install – sikeres build.
-- A RandomPlayer elkészítése a szabályos műveletek közötti választáshoz.
-- Hét új teszt a gépi döntés ellenőrzésére, Mockito használatával.
-- Ellenőrzés: mvn clean install – 78 sikeres teszt,
-  teljesült lefedettségi követelmény és sikeres build.
-- A körváltás és az automatikus gépi lépés bekötése a konzolos játékba.
-- Közös eredménykiírás az ember és a gép által kezdeményezett kivezetéshez.
-- Ellenőrzés: mvn clean install – 78 sikeres teszt,
-  teljesült lefedettségi követelmény és sikeres build.
+
+- `GameAction` interfész létrehozása a `Move` és `ExitAction` közös típusaként.
+- `LegalActionService` létrehozása a szabályos műveletek összegyűjtésére.
+- Tíz új teszt, összesen 71 teszteset.
+- A műveletlisták, a beragadt pálya, az eredeti állapot megőrzése
+  és az eredmény módosíthatatlanságának ellenőrzése.
+- `RandomPlayer` elkészítése.
+- Hét új teszt a gépi döntéshez, Mockito használatával.
+- Ellenőrzés: 78 sikeres teszt és sikeres teljes build.
+- Körváltás és automatikus gépi lépés bekötése.
+- Közös eredménykiírás az emberi és gépi kivezetéshez.
 - Kézi próba: a súgó, táblakiírás és hibás lépések nem váltanak kört;
-  sikeres emberi mozgatás után a gép egyszer lép, majd az ember következik.
+  sikeres mozgatás után a gép egyszer lép.
 - Négy automatikus teszt a konzolos körváltáshoz és a játék lezárásához.
-- Ellenőrzés, hogy hibás parancs után nincs gépi lépés,
-  sikeres mozgatás után pedig pontosan egyszer következik a gép.
-- Az emberi és gépi kivezetés utáni befejezés ellenőrzése.
 - A tesztekben a gépi választást Mockito rögzíti,
   a műveleteket a valódi játéklogika hajtja végre.
-- Ellenőrzés: mvn clean install – 82 sikeres teszt,
-  teljesült lefedettségi követelmény és sikeres build.
+- Ellenőrzés: 82 sikeres teszt, teljesült lefedettségi követelmény
+  és sikeres `mvn clean install`.
 
 ### 2026. november 28.
 
-- A TXT-pályaformátum meghatározása és a default.txt mintapálya elkészítése.
-- A BoardTextCodec megírása a szöveg és a Board közötti átalakításhoz.
+- TXT-pályaformátum meghatározása és a `boards/default.txt` elkészítése.
+- `BoardTextCodec` megírása a szöveg és a `Board` közötti átalakításhoz.
 - A fájlbeli, egytől induló koordináták átváltása a modell indexeire.
-- Huszonnégy új teszteset a szabályos és hibás leírásokra,
-  valamint a mentés utáni visszaolvasás ellenőrzésére.
-- Sikeres mvn clean install.
-- A BoardFileService elkészítése pályafájlok betöltéséhez és mentéséhez.
+- Huszonnégy új teszteset, összesen 106 sikeres teszteset.
+- A szabályos és hibás leírások, valamint a mentés utáni visszaolvasás ellenőrzése.
+- `BoardFileService` elkészítése.
 - Tíz új fájlkezelési teszt ideiglenes mappával.
-- A hibás pálya mentése nem írja felül a meglévő fájlt.
-- A JaCoCo 80%-os sorlefedettségi követelményének kiterjesztése
-  a rushhour.io csomag osztályaira.
-- Sikeres mvn clean install.
-- A kezdőpálya fájlból történő betöltésének bekötése a Game osztályba.
-- Alapértelmezett pálya használata sikertelen betöltés esetén.
+- Annak ellenőrzése, hogy hibás pálya mentése nem írja felül a meglévő fájlt.
+- A JaCoCo minimumellenőrzésének kiterjesztése a `rushhour.io` csomagra.
+- Ellenőrzés: 116 sikeres teszt és sikeres teljes build.
+- Kezdőpálya betöltésének bekötése a `Game` osztályba.
+- Sikertelen induláskori betöltésnél beégetett pálya használata.
 - A körváltási tesztek függetlenítése a külső kezdőfájltól.
-- Ellenőrzés: 116 sikeres teszt és sikeres mvn clean install.
 - Kézi indulási próba érvényes, hiányzó és hibás pályafájllal.
-- A save és load parancsok bekötése a konzolos játékba.
-- Négy új teszt a mentéshez, betöltéshez és a fájlhibák kezeléséhez.
-- Ellenőrzés: 120 sikeres teszt és sikeres mvn clean install.
-- Kézi próba: mentés, emberi és gépi lépés, majd az elmentett
-  pálya visszatöltése körváltás nélkül.
-- Az SQLite JDBC-függőség hozzáadása.
-- A PlayerScore és ScoreRepository elkészítése.
+- A `save` és `load` parancsok bekötése.
+- Négy új konzolos fájlkezelési teszt.
+- Ellenőrzés: 120 sikeres teszt és sikeres teljes build.
+- Kézi próba: mentés, emberi és gépi lépés,
+  majd az elmentett pálya visszatöltése körváltás nélkül.
+- SQLite JDBC-függőség hozzáadása.
+- `PlayerScore` és `ScoreRepository` elkészítése.
+- Tizenhárom adatbázisos teszt.
 - Az ismételt győzelmek, a ranglista sorrendje és az adatok
-  újranyitás utáni megőrzésének tesztelése.
-- Ellenőrzés: 133 sikeres teszt, teljesült lefedettségi
-  követelmény és sikeres mvn clean install.
+  újranyitás utáni megőrzésének ellenőrzése.
+- Ellenőrzés: 133 sikeres teszt és sikeres teljes build.
+- Játékosnév bekérése és név szerinti győzelmi üzenet.
+- Négy új teszt az üres és foglalt névre, a szélső szóközök
+  eltávolítására és a név megadása előtt lezárt bemenetre.
+- Ellenőrzés: 137 sikeres teszt, teljesült lefedettségi követelmény
+  és sikeres `mvn clean install`.
+
+### 2026. november 29.
+
+- A README áttekintése és aktualizálása.
+- A névbekérés és a 137 tesztes állapot dokumentálása.
+- A használható parancsok és a TXT-pályaformátum részletes leírása.
+- Az elkészült funkciók és a hátralévő feladatok szétválasztása.

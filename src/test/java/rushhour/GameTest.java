@@ -79,7 +79,7 @@ class GameTest {
 
         String output = runGame("C 2\nexit A\nquit\n");
 
-        assertTrue(output.contains("Az ember nyert!"));
+        assertTrue(output.contains("Teszt Elek nyert!"));
 
         // A győzelem után már a következő quit parancsot sem dolgozza fel.
         assertFalse(output.contains("Viszlát!"));
@@ -96,8 +96,8 @@ class GameTest {
         String output = runGame("C 2\nquit\n");
 
         assertTrue(output.contains("A gép parancsa: exit A"));
-        assertTrue(output.contains("Az ember nyert!"));
-        assertFalse(output.contains("A gép nyert!"));
+        assertTrue(output.contains("Teszt Elek nyert!"));
+        assertFalse(output.contains("Gép nyert!"));
         assertFalse(output.contains("Viszlát!"));
         verify(randomPlayer).chooseAction(any(Board.class));
         verifyNoMoreInteractions(randomPlayer);
@@ -188,18 +188,67 @@ class GameTest {
         verifyNoInteractions(randomPlayer);
     }
 
+    @Test
+    void asksAgainAfterBlankPlayerName() {
+        // Az üres és a csak szóközökből álló név után is új nevet kérünk.
+        String output = runGameWithInput("\n   \nAnna\nquit\n");
+
+        long errors = output.lines()
+                .filter(line -> line.contains("A játékos neve nem lehet üres."))
+                .count();
+
+        assertEquals(2L, errors);
+        assertTrue(output.contains("Játékos: Anna (A), ellenfél: Gép (B)."));
+        assertTrue(output.contains("Viszlát!"));
+        verifyNoInteractions(randomPlayer);
+    }
+
+    @Test
+    void rejectsReservedMachineNameRegardlessOfCase() {
+        String output = runGameWithInput("gÉp\nAnna\nquit\n");
+
+        assertTrue(output.contains("A Gép név foglalt. Válassz másik nevet."));
+        assertTrue(output.contains("Játékos: Anna (A), ellenfél: Gép (B)."));
+        assertTrue(output.contains("Viszlát!"));
+        verifyNoInteractions(randomPlayer);
+    }
+
+    @Test
+    void trimsPlayerNameButPreservesSpacesInsideIt() {
+        String output = runGameWithInput("  Teszt Anna  \nquit\n");
+
+        assertTrue(output.contains("Játékos: Teszt Anna (A), ellenfél: Gép (B)."));
+        assertTrue(output.contains("Viszlát!"));
+        verifyNoInteractions(randomPlayer);
+    }
+
+    @Test
+    void stopsWhenInputEndsBeforePlayerName() {
+        // Név nélkül nem jutunk el az első játékparancs bekéréséig.
+        String output = runGameWithInput("");
+
+        assertTrue(output.contains("A bemenet lezárult."));
+        assertFalse(output.contains("Parancs>"));
+        verifyNoInteractions(randomPlayer);
+    }
+
     // Billentyűzet helyett szövegből olvasunk, a konzol kimenetét pedig eltároljuk.
     private String runGame(String commands) {
+        return runGameWithInput("Teszt Elek\n" + commands);
+    }
+
+    // A névbekérés tesztjei a teljes bemenetet maguk adják meg.
+    private String runGameWithInput(String input) {
         InputStream originalInput = System.in;
         PrintStream originalOutput = System.out;
         ByteArrayOutputStream capturedOutput = new ByteArrayOutputStream();
 
         try (PrintStream testOutput =
                      new PrintStream(capturedOutput, true, StandardCharsets.UTF_8)) {
-            System.setIn(new ByteArrayInputStream(commands.getBytes(StandardCharsets.UTF_8)));
+            System.setIn(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
             System.setOut(testOutput);
 
-            // A körváltási tesztek kezdőpályája nem függ a külső fájl tartalmától.
+            // A tesztek kezdőpályája nem függ a külső fájl tartalmától.
             new Game(randomPlayer).start(new DefaultBoardFactory().create());
         } finally {
             // Sikertelen teszt esetén is visszaállítjuk az eredeti konzolt.

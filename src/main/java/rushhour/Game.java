@@ -60,6 +60,15 @@ public class Game {
         boolean machineTurn = false;
 
         try (Scanner scanner = new Scanner(System.in)) {
+            String playerName = readPlayerName(scanner);
+
+            // Lezárt bemenetnél név nélkül nem indítjuk el a játékmenetet.
+            if (playerName == null) {
+                return;
+            }
+
+            System.out.println("Játékos: " + playerName + " (A), ellenfél: Gép (B).");
+
             while (true) {
 
                 if (machineTurn) {
@@ -76,7 +85,7 @@ public class Game {
                     if (action instanceof ExitAction exitAction) {
                         System.out.println("A gép parancsa: exit " + exitAction.vehicleId());
                         ExitResult result = exitService.exit(board, exitAction.vehicleId());
-                        printWinner(result);
+                        printWinner(result, playerName);
                         return;
                     }
 
@@ -162,7 +171,7 @@ public class Game {
                         char vehicleId = parseVehicleId(parts[1]);
                         ExitResult result = exitService.exit(board, vehicleId);
 
-                        printWinner(result);
+                        printWinner(result, playerName);
 
                         // A végső táblán már nincs újabb lépés.
                         return;
@@ -201,11 +210,37 @@ public class Game {
         }
     }
 
+    // Érvényes nevet kérünk; a Gép nevet az automatikus ellenfélnek tartjuk fenn.
+    private String readPlayerName(Scanner scanner) {
+        while (true) {
+            System.out.print("Játékos neve> ");
+
+            if (!scanner.hasNextLine()) {
+                System.out.println("A bemenet lezárult.");
+                return null;
+            }
+
+            String name = scanner.nextLine().strip();
+
+            if (name.isEmpty()) {
+                System.out.println("A játékos neve nem lehet üres.");
+                continue;
+            }
+
+            if (name.equalsIgnoreCase("Gép")) {
+                System.out.println("A Gép név foglalt. Válassz másik nevet.");
+                continue;
+            }
+
+            return name;
+        }
+    }
+
     // A kivezetett céljármű tulajdonosa nyer, függetlenül attól, ki lépett.
-    private void printWinner(ExitResult result) {
+    private void printWinner(ExitResult result, String playerName) {
         System.out.println(renderer.render(result.board()));
 
-        String winner = result.winnerId() == 'A' ? "Az ember" : "A gép";
+        String winner = result.winnerId() == 'A' ? playerName : "Gép";
         System.out.println(winner + " nyert!");
     }
 
