@@ -15,6 +15,8 @@ import rushhour.model.GameAction;
 import rushhour.io.BoardFileService;
 import rushhour.io.ScoreRepository;
 import rushhour.model.PlayerScore;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 import java.io.IOException;
@@ -26,6 +28,9 @@ import java.util.List;
 
 // A konzolos parancsokat kezeli, és váltogatja az ember és a gép körét.
 public class Game {
+
+    // A technikai eseményeket a Logback konfigurációjában megadott fájlba írja.
+    private static final Logger LOGGER = LoggerFactory.getLogger(Game.class);
 
     private final MoveService moveService = new MoveService();
     private final ExitService exitService = new ExitService();
@@ -48,7 +53,13 @@ public class Game {
 
     // Normál indításkor a külső fájlból próbáljuk betölteni a kezdőpályát.
     public void start() {
-        start(loadInitialBoard());
+        LOGGER.info("A játék elindult.");
+
+        try {
+            start(loadInitialBoard());
+        } finally {
+            LOGGER.info("A játék futása befejeződött.");
+        }
     }
 
     // A tesztek közvetlenül megadhatják a kezdőpályát, külső fájl nélkül.
@@ -60,6 +71,9 @@ public class Game {
         try {
             scoreRepository = new ScoreRepository(databaseFile);
         } catch (IOException | SQLException exception) {
+
+            LOGGER.error("Az adatbázis nem nyitható meg: {}", databaseFile, exception);
+
             // Ha az eredménytárolás nem készíthető elő, érthető üzenettel leállunk.
             System.out.println("Az adatbázis nem nyitható meg: " + exception.getMessage());
             return;
@@ -170,6 +184,9 @@ public class Game {
                     if (parts[0].equalsIgnoreCase("save")) {
                         Path path = Path.of(parts[1]);
                         boardFileService.save(path, board);
+
+                        LOGGER.info("Pálya elmentve: {}", path);
+
                         System.out.println("Pálya elmentve: " + path);
 
                         // A mentés nem adja át a kört a gépnek.
@@ -182,6 +199,8 @@ public class Game {
                         // Az aktuális táblát csak sikeres beolvasás után cseréljük le.
                         Board loadedBoard = boardFileService.load(path);
                         board = loadedBoard;
+
+                        LOGGER.info("Pálya betöltve: {}", path);
 
                         System.out.println("Pálya betöltve: " + path);
                         System.out.println(renderer.render(board));
@@ -224,9 +243,12 @@ public class Game {
 
         try {
             Board board = boardFileService.load(path);
+            LOGGER.info("Kezdőpálya betöltve: {}", path);
             System.out.println("Kezdőpálya betöltve: " + path);
             return board;
         } catch (IOException | IllegalArgumentException exception) {
+            LOGGER.warn("A kezdőpálya nem tölthető be, beégetett pályát használunk: {}",
+                    path, exception);
             System.out.println("A kezdőpálya nem tölthető be: " + exception.getMessage());
             System.out.println("A beégetett alapértelmezett pályával indulunk.");
             return new DefaultBoardFactory().create();
@@ -262,6 +284,9 @@ public class Game {
     // A kivezetett céljármű tulajdonosát hirdetjük ki, és rögzítjük a győzelmét.
     private void printWinner(
             ExitResult result, String playerName, ScoreRepository scoreRepository) {
+
+        LOGGER.info("Győzelem elmentve, céljármű: {}", result.winnerId());
+
         System.out.println(renderer.render(result.board()));
 
         String winner = result.winnerId() == 'A' ? playerName : "Gép";
@@ -272,6 +297,9 @@ public class Game {
             System.out.println("A győzelmet elmentettük.");
         } catch (SQLException exception) {
             // A meccs véget ért akkor is, ha az eredmény mentése nem sikerült.
+
+            LOGGER.error("A győzelem adatbázisos mentése sikertelen.", exception);
+
             System.out.println("A győzelem mentése nem sikerült: " + exception.getMessage());
         }
     }
@@ -302,6 +330,7 @@ public class Game {
                     "A távolság a megengedett int tartományba eső egész szám legyen.");
         }
     }
+
     // Az adatbázis által rendezett eredményeket jeleníti meg.
     private void printHighScores(ScoreRepository scoreRepository) {
         try {
@@ -323,9 +352,13 @@ public class Game {
                 place++;
             }
         } catch (SQLException exception) {
+
+            LOGGER.error("A ranglista lekérdezése sikertelen.", exception);
+
             System.out.println("A ranglista nem olvasható: " + exception.getMessage());
         }
     }
+
     // Az aktuálisan támogatott parancsok rövid magyarázata.
     private void printHelp() {
         System.out.println("Parancsok:");

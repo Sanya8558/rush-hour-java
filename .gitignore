@@ -36,3 +36,5 @@ build/
 
 # A helyi játék eredményeit tartalmazó SQLite-adatbázis
 /data/
+# A futás közben keletkező helyi naplók
+/logs/

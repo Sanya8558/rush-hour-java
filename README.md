@@ -262,7 +262,9 @@ A legutóbbi teljes ellenőrzés eredménye:
 - Java 21 és Maven.
 - JUnit 5 és Mockito a teszteléshez.
 - SQLite JDBC az adatbázis eléréséhez.
-- Logback-függőség a naplózáshoz; a naplózási hívások bekötése még hátravan.
+- - Logback fájlos naplózás a logs/rush-hour.log fájlba,
+    napi archiválással és hét napnyi előzmény megőrzésével.
+- Külön tesztkonfiguráció: a tesztek nem írnak a játék naplójába.
 - Maven JAR és Assembly plugin a futtatható csomaghoz.
 - JaCoCo a lefedettség méréséhez és ellenőrzéséhez.
 - Checkstyle a kódstílus ellenőrzéséhez.
@@ -271,7 +273,6 @@ A legutóbbi teljes ellenőrzés eredménye:
 
 - A győzelmek automatikus adatbázisos mentésének bekötése.
 - A ranglista konzolos megjelenítése.
-- A naplózás használatának kialakítása.
 - A teljes feladatkiírás és a végleges működés ellenőrzése.
 - A dokumentáció véglegesítése és a tároló publikussá tétele a beadás előtt.
 - Opcionálisan a teljes játékállás mentése és visszatöltése XML-ben.
@@ -430,3 +431,10 @@ az adott fejlesztési lépés akkori állapotát mutatják.
 - Ellenőrzés: 143 sikeres teszt és sikeres mvn clean install.
 - Kézi próba: Saját győzelmem mentése, majd megjelenítése
   a ranglistában a program újraindítása után.
+- Logback-konfiguráció és külön tesztkonfiguráció létrehozása.
+- A logs mappa kizárása a verziókezelésből.
+- Játékindítás, befejezés, pályabetöltés, pályamentés,
+  győzelemmentés és adatbázishibák naplózása.
+- Ellenőrzés: 143 sikeres teszt és sikeres mvn clean install.
+- Kézi próba: a JAR futtatása után a naplófájlban megjelent
+  az indulás, a pályabetöltés és a befejezés.
