@@ -133,7 +133,7 @@
                             <goal>report</goal>
                         </goals>
                     </execution>
-                    <!-- Minden logic csomagbeli osztály sorlefedettsége legalább 80% legyen. -->
+                    <!-- A logikai és fájlkezelő osztályok, valamint a Game sorlefedettsége legalább 80% legyen. -->
                     <execution>
                         <id>coverage-check</id>
                         <phase>verify</phase>
@@ -147,6 +147,7 @@
                                     <includes>
                                         <include>rushhour.logic.*</include>
                                         <include>rushhour.io.*</include>
+                                        <include>rushhour.Game</include>
                                     </includes>
                                     <limits>
                                         <limit>

@@ -356,6 +356,44 @@ class GameTest {
         verifyNoInteractions(randomPlayer);
     }
 
+    @Test
+    void ignoresBlankCommandsWithoutGivingMachineATurn() {
+        // Az üres sor és a szóközökből álló sor sem számít lépésnek.
+        String output = runGame("\n   \nquit\n");
+
+        assertFalse(output.contains("Hiba:"));
+        assertTrue(output.contains("Viszlát!"));
+        verifyNoInteractions(randomPlayer);
+    }
+
+    @Test
+    void rejectsInvalidIdentifiersAndDistancesWithoutChangingTurn() {
+        // Hibás azonosítók, nem számszerű és túl nagy távolság.
+        String output = runGame("AA 1\n1 1\nA sok\nA 2147483648\nquit\n");
+
+        long errorCount = output.lines()
+                .filter(line -> line.contains("Hiba:"))
+                .count();
+
+        assertEquals(4L, errorCount);
+        assertTrue(output.contains("A jármű azonosítója egyetlen A–Z közötti betű legyen."));
+        assertTrue(output.contains("A távolság a megengedett int tartományba eső egész szám legyen."));
+        assertTrue(output.contains("Viszlát!"));
+        verifyNoInteractions(randomPlayer);
+    }
+
+    @Test
+    void stopsWhenInputEndsDuringHumanTurn() {
+        // A runGame megadja a játékosnevet, de utána már nem küld parancsot.
+        String output = runGame("");
+
+        assertTrue(output.contains("Játékos: Teszt Elek (A), ellenfél: Gép (B)."));
+        assertTrue(output.contains("Parancs>"));
+        assertTrue(output.contains("A bemenet lezárult."));
+        assertFalse(output.contains("nyert!"));
+        verifyNoInteractions(randomPlayer);
+    }
+
     // Billentyűzet helyett szövegből olvasunk, a konzol kimenetét pedig eltároljuk.
     private String runGame(String commands) {
         return runGameWithInput("Teszt Elek\n" + commands);

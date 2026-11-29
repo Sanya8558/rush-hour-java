@@ -284,9 +284,6 @@ public class Game {
     // A kivezetett céljármű tulajdonosát hirdetjük ki, és rögzítjük a győzelmét.
     private void printWinner(
             ExitResult result, String playerName, ScoreRepository scoreRepository) {
-
-        LOGGER.info("Győzelem elmentve, céljármű: {}", result.winnerId());
-
         System.out.println(renderer.render(result.board()));
 
         String winner = result.winnerId() == 'A' ? playerName : "Gép";
@@ -294,12 +291,13 @@ public class Game {
 
         try {
             scoreRepository.recordWin(winner);
+
+            // Sikeres mentést csak az adatbázis-művelet befejezése után naplózunk.
+            LOGGER.info("Győzelem elmentve, céljármű: {}", result.winnerId());
             System.out.println("A győzelmet elmentettük.");
         } catch (SQLException exception) {
             // A meccs véget ért akkor is, ha az eredmény mentése nem sikerült.
-
             LOGGER.error("A győzelem adatbázisos mentése sikertelen.", exception);
-
             System.out.println("A győzelem mentése nem sikerült: " + exception.getMessage());
         }
     }

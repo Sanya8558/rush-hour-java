@@ -11,17 +11,17 @@ A játék konzolból vezérelhető, az ember és a gép felváltva következik.
 A pályák szövegfájlból betölthetők és fájlba menthetők.
 A program bekéri a játékos nevét, és győzelemkor megjeleníti azt.
 
-Az eredménytárolást és a ranglista lekérdezését a ScoreRepository végzi.
+Az eredménytárolást és a ranglista lekérdezését a `ScoreRepository` végzi.
 A program a győztes eredményét automatikusan elmenti a
-data/scores.db SQLite-adatbázisba. Az ismételt győzelmek
+`data/scores.db` SQLite-adatbázisba. Az ismételt győzelmek
 növelik a játékos számlálóját.
 
-A scores paranccsal megjeleníthető a ranglista.
+A `scores` paranccsal megjeleníthető a ranglista.
 Megtekintése nem vált kört és nem módosítja az eredményeket.
 Kilépéskor és döntetlennél nem rögzítünk győzelmet.
 
-A data mappa helyi adatokat tartalmaz, ezért a .gitignore kizárja
-a verziókezelésből. A program szükség esetén létrehozza.
+A `data` és `logs` mappák helyi adatokat tartalmaznak,
+ezért a `.gitignore` kizárja őket a verziókezelésből.
 
 Elkészült:
 
@@ -31,8 +31,9 @@ Elkészült:
 - Futtatható JAR készítése a szükséges könyvtárakkal együtt.
 - Automatikus kódstílus-ellenőrzés Checkstyle használatával.
 - JaCoCo lefedettségmérés és jelentéskészítés.
-- A `rushhour.logic` és `rushhour.io` csomagok osztályaira
-  külön-külön legalább 80% sorlefedettség automatikus ellenőrzése.
+- A `rushhour.logic` és `rushhour.io` csomagok osztályaira,
+  valamint a `rushhour.Game` osztályra külön-külön legalább
+  80% sorlefedettség automatikus ellenőrzése.
 - Módosíthatatlan adatmodellek a pozíciókhoz, járművekhez,
   táblákhoz, kijáratokhoz és játékműveletekhez.
 - A járművek táblahatárainak, azonosítóinak és átfedéseinek ellenőrzése.
@@ -52,10 +53,13 @@ Elkészült:
 - Játék közbeni `save` és `load` parancsok.
 - Játékosnév bekérése és ellenőrzése.
 - `PlayerScore` adatmodell és SQLite-alapú `ScoreRepository`.
-- Győzelmek számának növelése és rendezett ranglista lekérdezése.
-- 143 sikeres automatikus teszteset a játéklogikához,
+- Győzelmek automatikus mentése és konzolos ranglista.
+- Fájlos naplózás Logback használatával.
+- 146 sikeres automatikus teszteset a játéklogikához,
   a konzolos működéshez, a fájlkezeléshez és az adatbázishoz.
 - Rövid magyar magyarázó kommentek a Java-kódban.
+
+Az opcionális XML-mentés nem része a megvalósításnak.
 
 ## A játék működése
 
@@ -71,13 +75,13 @@ választ és végrehajt egy szabályos műveletet. Először a szabályos
 művelettel rendelkező járművek közül választ, majd az adott jármű
 lehetséges műveletei közül.
 
-Hibás parancs, tiltott lépés, súgókérés, táblakiírás, mentés és
-betöltés után az ember köre folytatódik.
+Hibás parancs, tiltott lépés, súgókérés, táblakiírás,
+ranglistanézés, mentés és betöltés után az ember köre folytatódik.
 
 A céljármű saját kijáratán történő sikeres kivezetése győzelmet jelent.
 A kivezetett céljármű tulajdonosa nyer, függetlenül attól,
 hogy ki kezdeményezte a műveletet. A program kiírja a győztest,
-és befejezi a játékot.
+elmenti az eredményt, és befejezi a játékot.
 
 Ha egyik járművel sem végezhető szabályos művelet,
 a játék döntetlennel zárul.
@@ -207,19 +211,53 @@ A mentés az adatokat őrzi meg, az eredeti megjegyzéseket és üres sorokat ne
 Az adatbáziskezelést a `ScoreRepository` végzi SQLite használatával.
 A `PlayerScore` egy játékos nevét és győzelmeinek számát tartalmazza.
 
-A már elkészült műveletek:
+Az adatbázis helye:
 
-- Első győzelem rögzítése.
-- Meglévő játékos győzelmi számlálójának növelése.
-- Ranglista lekérdezése győzelmek szerint csökkenő sorrendben.
-- Azonos eredménynél név szerinti adatbázisos rendezés.
-- Az adatok megőrzése az adatbázis újranyitása után.
+```text
+data/scores.db
+```
+
+A program szükség esetén létrehozza a mappát, az adatbázisfájlt
+és az eredményeket tároló táblát.
+
+A működés:
+
+- Első győzelemkor a játékos egy győzelemmel bekerül az adatbázisba.
+- Újabb győzelemkor a meglévő számláló eggyel nő.
+- A gép győzelmei `Gép` néven kerülnek mentésre.
+- A `scores` parancs győzelmek szerint csökkenő sorrendben mutatja a ranglistát.
+- Azonos eredménynél név szerinti adatbázisos rendezés történik.
+- Az adatok a program újraindítása után is megmaradnak.
+- Kilépéskor és döntetlennél nem rögzítünk győzelmet.
 
 A név elején és végén lévő szóközöket eltávolítjuk.
 Az eltérő kis- és nagybetűs nevek jelenleg külön játékost jelentenek.
 
-A győzelmek automatikus mentése és a ranglista megjelenítése
-a futó játékban még nincs bekötve.
+Ha az adatbázis induláskor nem nyitható meg, a program
+hibaüzenettel leáll. Ha a győzelem mentése közben történik
+adatbázishiba, a játék befejeződik, de jelzi a mentés sikertelenségét.
+
+## Naplózás
+
+A technikai eseményeket a Logback a következő fájlba írja:
+
+```text
+logs/rush-hour.log
+```
+
+Naplózott események:
+
+- A játék indulása és befejezése.
+- A kezdőpálya betöltése és az alapértelmezett pályára váltás.
+- Játék közbeni sikeres pályabetöltés és pályamentés.
+- Sikeres győzelemmentés.
+- Adatbázis-megnyitási, eredménymentési és ranglista-lekérdezési hibák.
+
+A napló UTF-8 kódolású, napi archiválással és hét napnyi
+archív előzmény megőrzésével.
+
+A `logback-test.xml` külön tesztkonfiguráció:
+az automatikus tesztek nem írnak a játék naplójába.
 
 ## Tesztelés és kódellenőrzés
 
@@ -242,9 +280,10 @@ target/site/jacoco/index.html
 ```
 
 A Checkstyle a Maven `validate` szakaszában ellenőrzi a kódstílust.
+
 A JaCoCo a `verify` szakaszban ellenőrzi, hogy a `rushhour.logic`
-és `rushhour.io` csomagok osztályai külön-külön elérik-e
-a legalább 80%-os sorlefedettséget.
+és `rushhour.io` csomagok osztályai, valamint a `rushhour.Game`
+osztály külön-külön elérik-e a legalább 80%-os sorlefedettséget.
 
 A `mvn clean test` nem futtatja le a `verify` szakaszt,
 ezért önmagában nem ellenőrzi a lefedettségi minimumot.
@@ -254,28 +293,30 @@ A fájlkezelési és adatbázisos tesztek ideiglenes mappákban,
 valódi fájlokkal és SQLite-adatbázisokkal dolgoznak.
 
 A legutóbbi teljes ellenőrzés eredménye:
-137 sikeres teszteset, nulla sikertelen teszt, nulla hiba
-és nulla kihagyott teszt.
+
+- 146 sikeres teszteset.
+- Nulla sikertelen teszt, nulla hiba és nulla kihagyott teszt.
+- Teljesült lefedettségi követelmények.
+- A `Game` sorlefedettsége 83,1%: 178 sorból 148 lefedett.
+- Sikeres `mvn clean install`.
 
 ## Technikai háttér
 
 - Java 21 és Maven.
 - JUnit 5 és Mockito a teszteléshez.
 - SQLite JDBC az adatbázis eléréséhez.
-- - Logback fájlos naplózás a logs/rush-hour.log fájlba,
-    napi archiválással és hét napnyi előzmény megőrzésével.
-- Külön tesztkonfiguráció: a tesztek nem írnak a játék naplójába.
+- Logback a fájlos naplózáshoz.
 - Maven JAR és Assembly plugin a futtatható csomaghoz.
 - JaCoCo a lefedettség méréséhez és ellenőrzéséhez.
 - Checkstyle a kódstílus ellenőrzéséhez.
 
 ## Hátralévő feladatok
 
-- A győzelmek automatikus adatbázisos mentésének bekötése.
-- A ranglista konzolos megjelenítése.
-- A teljes feladatkiírás és a végleges működés ellenőrzése.
-- A dokumentáció véglegesítése és a tároló publikussá tétele a beadás előtt.
-- Opcionálisan a teljes játékállás mentése és visszatöltése XML-ben.
+- A végleges dokumentáció és a beadandó ellenőrzésének lezárása.
+- A végső módosítások commitolása és feltöltése.
+- A tároló publikussá tétele a beadás előtt.
+
+Az opcionális XML-mentést nem valósítjuk meg.
 
 ## Fejlesztési napló
 
@@ -424,17 +465,26 @@ az adott fejlesztési lépés akkori állapotát mutatják.
 - Az elkészült funkciók és a hátralévő feladatok szétválasztása.
 - A győzelmek automatikus SQLite-mentésének bekötése.
 - A valódi játék és a tesztek adatbázisának elkülönítése.
-- A data mappa kizárása a verziókezelésből.
-- A scores parancs és a konzolos ranglista elkészítése.
+- A `data` mappa kizárása a verziókezelésből.
+- A `scores` parancs és a konzolos ranglista elkészítése.
 - Hat új teszt a győzelmek mentéséhez, a kilépéshez
   és a ranglista megjelenítéséhez.
-- Ellenőrzés: 143 sikeres teszt és sikeres mvn clean install.
-- Kézi próba: Saját győzelmem mentése, majd megjelenítése
+- Ellenőrzés: 143 sikeres teszt és sikeres `mvn clean install`.
+- Kézi próba: saját győzelmem mentése, majd megjelenítése
   a ranglistában a program újraindítása után.
 - Logback-konfiguráció és külön tesztkonfiguráció létrehozása.
-- A logs mappa kizárása a verziókezelésből.
+- A `logs` mappa kizárása a verziókezelésből.
 - Játékindítás, befejezés, pályabetöltés, pályamentés,
   győzelemmentés és adatbázishibák naplózása.
-- Ellenőrzés: 143 sikeres teszt és sikeres mvn clean install.
+- Ellenőrzés: 143 sikeres teszt és sikeres `mvn clean install`.
 - Kézi próba: a JAR futtatása után a naplófájlban megjelent
   az indulás, a pályabetöltés és a befejezés.
+- A projekt összevetése a kötelező követelményekkel.
+- A sikeres győzelemmentés naplóüzenetének áthelyezése
+  az adatbázis-művelet befejezése utánra.
+- Három új teszt az üres parancsokra, a hibás azonosítókra
+  és távolságokra, valamint a játék közben lezárt bemenetre.
+- A 80%-os sorlefedettségi ellenőrzés kiterjesztése a `Game` osztályra.
+- Ellenőrzés: 146 sikeres teszt, a `Game` sorlefedettsége 83,1%,
+  teljesült lefedettségi követelmények és sikeres `mvn clean install`.
+- Az opcionális XML-mentés nem része a megvalósításnak.
