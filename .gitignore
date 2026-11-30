@@ -1,40 +1,14 @@
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# Maven által készített fájlok: fordítás, JAR-ok és jelentések
+/target/
 
-### IntelliJ IDEA ###
-.idea/
-*.iws
+# IntelliJ IDEA helyi projektbeállításai
+/.idea/
 *.iml
+*.iws
 *.ipr
 
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
-.vscode/
-
-### Mac OS ###
-.DS_Store
-
-# A helyi játék eredményeit tartalmazó SQLite-adatbázis
+# A játék helyi SQLite-adatbázisa
 /data/
-# A futás közben keletkező helyi naplók
+
+# Futás közben keletkező naplók
 /logs/
