@@ -59,7 +59,6 @@ Elkészült:
   a konzolos működéshez, a fájlkezeléshez és az adatbázishoz.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 
-Az opcionális XML-mentés nem része a megvalósításnak.
 
 ## A játék működése
 
@@ -310,14 +309,6 @@ A legutóbbi teljes ellenőrzés eredménye:
 - JaCoCo a lefedettség méréséhez és ellenőrzéséhez.
 - Checkstyle a kódstílus ellenőrzéséhez.
 
-## Hátralévő feladatok
-
-- A végleges dokumentáció és a beadandó ellenőrzésének lezárása.
-- A végső módosítások commitolása és feltöltése.
-- A tároló publikussá tétele a beadás előtt.
-
-Az opcionális XML-mentést nem valósítjuk meg.
-
 ## Fejlesztési napló
 
 A naplóban szereplő tesztszámok és lefedettségi eredmények
@@ -488,3 +479,13 @@ az adott fejlesztési lépés akkori állapotát mutatják.
 - Ellenőrzés: 146 sikeres teszt, a `Game` sorlefedettsége 83,1%,
   teljesült lefedettségi követelmények és sikeres `mvn clean install`.
 - Az opcionális XML-mentés nem része a megvalósításnak.
+
+### 2026. november 30.
+
+- A végső projektellenőrzés lezárása és a README frissítése.
+- A futtatható JAR ellenőrzése: indulás, hibás lépés elutasítása,
+  pályamentés és betöltés szóközt tartalmazó fájlnévvel.
+- A győzelem mentésének és a ranglista újraindítás utáni
+  megőrzésének ellenőrzése.
+- Hiányzó és hibás kezdőpályánál az alapértelmezett pálya
+  használatának ellenőrzése.
