@@ -55,9 +55,10 @@ Elkészült:
 - `PlayerScore` adatmodell és SQLite-alapú `ScoreRepository`.
 - Győzelmek automatikus mentése és konzolos ranglista.
 - Fájlos naplózás Logback használatával.
-- 146 sikeres automatikus teszteset a játéklogikához,
+- 148 sikeres automatikus teszteset a játéklogikához,
   a konzolos működéshez, a fájlkezeléshez és az adatbázishoz.
 - Rövid magyar magyarázó kommentek a Java-kódban.
+- Az egymezős járművek elutasítása: minden jármű legalább két mezőt foglal el.
 
 
 ## A játék működése
@@ -489,3 +490,9 @@ az adott fejlesztési lépés akkori állapotát mutatják.
   megőrzésének ellenőrzése.
 - Hiányzó és hibás kezdőpályánál az alapértelmezett pálya
   használatának ellenőrzése.
+
+### 2026. december 2.
+
+- A járművek minimális hosszának módosítása két mezőre.
+- Két új teszt az egymezős jármű elutasítására és a kétmezős elfogadására.
+- Ellenőrzés: 148 sikeres teszteset és sikeres mvn clean install.

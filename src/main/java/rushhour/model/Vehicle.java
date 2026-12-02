@@ -20,10 +20,10 @@ public record Vehicle(
         Objects.requireNonNull(orientation, "Az irány megadása kötelező.");
         Objects.requireNonNull(position, "A pozíció megadása kötelező.");
 
-        if (length < 1) {
-            // A hossz a jármű által elfoglalt mezők száma.
+        // A járműnek legalább két mezőt kell elfoglalnia.
+        if (length < 2) {
             throw new IllegalArgumentException(
-                    "A jármű hossza pozitív egész szám legyen.");
+                    "A jármű hossza legalább két mező legyen.");
         }
     }
 }
