@@ -1,29 +1,31 @@
 package rushhour;
 
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
+import rushhour.io.BoardFileService;
+import rushhour.io.GameStateFileService;
+import rushhour.io.ScoreRepository;
 import rushhour.logic.DefaultBoardFactory;
 import rushhour.logic.MoveService;
 import rushhour.logic.RandomPlayer;
 import rushhour.model.Board;
 import rushhour.model.ExitAction;
+import rushhour.model.GameState;
 import rushhour.model.Move;
-import rushhour.io.BoardFileService;
-import rushhour.io.ScoreRepository;
 import rushhour.model.PlayerScore;
+import rushhour.model.Turn;
 
-
-import java.sql.SQLException;
-import java.util.List;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,15 +33,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
-// A teljes konzolos parancskezelést ellenőrzi előre megadott gépi választásokkal.
+// A konzolos parancskezelést előre megadott gépi választásokkal ellenőrzi.
 class GameTest {
 
     private final RandomPlayer randomPlayer = mock(RandomPlayer.class);
+
     @TempDir
     Path directory;
 
@@ -109,15 +113,19 @@ class GameTest {
     }
 
     @Test
-    void savesBoardWithoutGivingMachineATurn() throws IOException {
+    void savesGameStateWithoutGivingMachineATurn() throws IOException {
         // A szóközös fájlnevet is egyetlen útvonalként kell kezelni.
         Path file = directory.resolve("sajat palya.txt");
 
         String output = runGame("save " + file + "\nquit\n");
 
-        Board saved = new BoardFileService().load(file);
-        assertEquals(new DefaultBoardFactory().create(), saved);
-        assertTrue(output.contains("Pálya elmentve:"));
+        // A mentés a pálya mellett a nevet és a következő kört is tartalmazza.
+        GameState saved = new GameStateFileService().load(file, "Másik név");
+
+        assertEquals(new DefaultBoardFactory().create(), saved.board());
+        assertEquals("Teszt Elek", saved.playerName());
+        assertEquals(Turn.HUMAN, saved.turn());
+        assertTrue(output.contains("Játékállás elmentve:"));
         assertTrue(output.contains("Viszlát!"));
         verifyNoInteractions(randomPlayer);
     }
@@ -127,7 +135,7 @@ class GameTest {
         Path file = directory.resolve("betoltott palya.txt");
         MoveService moveService = new MoveService();
 
-        // A fájlban A már egy mezővel jobbra áll az eredeti helyéhez képest.
+        // Régi formátumú pályafájlt készítünk, amelyben A már jobbra mozdult.
         Board loaded = moveService.move(
                 new DefaultBoardFactory().create(), new Move('A', 1));
         new BoardFileService().save(file, loaded);
@@ -143,18 +151,19 @@ class GameTest {
 
         Board expected = moveService.move(loaded, new Move('A', 1));
         assertEquals(expected, capturedBoard.getValue());
-        assertTrue(output.contains("Pálya betöltve:"));
+        assertTrue(output.contains("Játékállás betöltve:"));
+        assertTrue(output.contains("Következik: Teszt Elek"));
         assertTrue(output.contains("Viszlát!"));
         verifyNoMoreInteractions(randomPlayer);
     }
 
     @Test
-    void preservesCurrentBoardWhenLoadingInvalidFile() throws IOException {
+    void preservesCurrentStateWhenLoadingInvalidFile() throws IOException {
         Path invalidFile = directory.resolve("hibas.txt");
         Path savedFile = directory.resolve("megorzott.txt");
         Files.writeString(invalidFile, "BOARD 0 12\n");
 
-        // Előbb módosítjuk a pályát, hogy ne csak az alapállapot megőrzését vizsgáljuk.
+        // Előbb módosítjuk a pályát, majd hibás fájlt próbálunk betölteni.
         when(randomPlayer.chooseAction(any(Board.class)))
                 .thenReturn(Optional.of(new Move('D', -1)));
 
@@ -166,9 +175,14 @@ class GameTest {
                 new DefaultBoardFactory().create(), new Move('A', 1));
         Board expected = moveService.move(afterHuman, new Move('D', -1));
 
-        assertEquals(expected, new BoardFileService().load(savedFile));
+        GameState saved = new GameStateFileService().load(savedFile, "Másik név");
+
+        // Hibás betöltéskor a pálya, a játékosnév és a kör is megmarad.
+        assertEquals(expected, saved.board());
+        assertEquals("Teszt Elek", saved.playerName());
+        assertEquals(Turn.HUMAN, saved.turn());
         assertTrue(output.contains("Hiba:"));
-        assertFalse(output.contains("Pálya betöltve:"));
+        assertFalse(output.contains("Játékállás betöltve:"));
         assertTrue(output.contains("Viszlát!"));
         verify(randomPlayer).chooseAction(any(Board.class));
         verifyNoMoreInteractions(randomPlayer);
@@ -190,6 +204,73 @@ class GameTest {
         assertEquals(2L, errorCount);
         assertTrue(output.contains("Viszlát!"));
         assertTrue(Files.notExists(invalidTarget));
+        verifyNoInteractions(randomPlayer);
+    }
+
+    @Test
+    void restoresHumanNameAndTurnFromSavedGame() throws IOException {
+        Path file = directory.resolve("teljes-mentes.txt");
+
+        GameState state = new GameState(
+                new DefaultBoardFactory().create(), "Mentett Anna", Turn.HUMAN);
+        new GameStateFileService().save(file, state);
+
+        String output = runGame("load " + file + "\nquit\n");
+
+        assertTrue(output.contains("Játékállás betöltve:"));
+        assertTrue(output.contains("Játékos: Mentett Anna (A), ellenfél: Gép (B)."));
+        assertTrue(output.contains("Következik: Mentett Anna"));
+        assertTrue(output.contains("Viszlát!"));
+        verifyNoInteractions(randomPlayer);
+    }
+
+    @Test
+    void performsMachineTurnImmediatelyAfterLoading() throws IOException {
+        Path file = directory.resolve("gep-kovetkezik.txt");
+        Board board = new DefaultBoardFactory().create();
+
+        // Olyan mentést készítünk, amelyben a gép következik.
+        new GameStateFileService().save(
+                file, new GameState(board, "Mentett Anna", Turn.MACHINE));
+
+        when(randomPlayer.chooseAction(any(Board.class)))
+                .thenReturn(Optional.of(new Move('D', -1)));
+
+        String output = runGame("load " + file + "\nquit\n");
+
+        assertTrue(output.contains("Következik: Gép"));
+        assertTrue(output.contains("A gép parancsa: D -1"));
+        assertTrue(output.contains("Viszlát!"));
+
+        // A gép a következő emberi parancs feldolgozása előtt lép.
+        assertTrue(output.indexOf("A gép parancsa: D -1")
+                < output.indexOf("Viszlát!"));
+
+        verify(randomPlayer).chooseAction(board);
+        verifyNoMoreInteractions(randomPlayer);
+    }
+
+    @Test
+    void recordsWinForPlayerRestoredFromSave() throws IOException, SQLException {
+        Path file = directory.resolve("mentett-nyertes.txt");
+
+        // C elmozdítása után A közvetlenül kivezethető.
+        Board board = new MoveService().move(
+                new DefaultBoardFactory().create(), new Move('C', 2));
+
+        new GameStateFileService().save(
+                file, new GameState(board, "Mentett Anna", Turn.HUMAN));
+
+        String output = runGame("load " + file + "\nexit A\n");
+
+        ScoreRepository repository =
+                new ScoreRepository(directory.resolve("scores.db"));
+
+        // A győzelem a mentésből visszaállított játékoshoz kerül.
+        assertEquals(
+                List.of(new PlayerScore("Mentett Anna", 1)),
+                repository.findHighScores());
+        assertTrue(output.contains("Mentett Anna nyert!"));
         verifyNoInteractions(randomPlayer);
     }
 
@@ -311,8 +392,7 @@ class GameTest {
         assertTrue(output.contains("A győzelmet elmentettük."));
         assertFalse(output.contains("Teszt Elek nyert!"));
 
-        verify(randomPlayer, org.mockito.Mockito.times(2))
-                .chooseAction(any(Board.class));
+        verify(randomPlayer, times(2)).chooseAction(any(Board.class));
         verifyNoMoreInteractions(randomPlayer);
     }
 
@@ -394,12 +474,12 @@ class GameTest {
         verifyNoInteractions(randomPlayer);
     }
 
-    // Billentyűzet helyett szövegből olvasunk, a konzol kimenetét pedig eltároljuk.
+    // A legtöbb teszt ugyanazzal a játékosnévvel indul.
     private String runGame(String commands) {
         return runGameWithInput("Teszt Elek\n" + commands);
     }
 
-    // A névbekérés tesztjei a teljes bemenetet maguk adják meg.
+    // A névkérés tesztjei a teljes bemenetet maguk adják meg.
     private String runGameWithInput(String input) {
         InputStream originalInput = System.in;
         PrintStream originalOutput = System.out;
@@ -410,11 +490,11 @@ class GameTest {
             System.setIn(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
             System.setOut(testOutput);
 
-            // A tesztgyőzelmek külön ideiglenes adatbázisba kerülnek.
+            // Minden teszt saját ideiglenes adatbázist használ.
             new Game(randomPlayer, directory.resolve("scores.db"))
                     .start(new DefaultBoardFactory().create());
         } finally {
-            // Sikertelen teszt esetén is visszaállítjuk az eredeti konzolt.
+            // A teszt után visszaállítjuk az eredeti konzolos bemenetet és kimenetet.
             System.setIn(originalInput);
             System.setOut(originalOutput);
         }

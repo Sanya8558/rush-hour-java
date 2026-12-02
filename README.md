@@ -8,7 +8,8 @@ A projekt egy egyetemi beadandó részeként, lépésenként készül.
 ## Jelenlegi állapot
 
 A játék konzolból vezérelhető, az ember és a gép felváltva következik.
-A pályák szövegfájlból betölthetők és fájlba menthetők.
+A pályák szövegfájlból betölthetők. A játékállás mentése a pálya mellett
+az emberi játékos nevét és a következő kört is megőrzi.
 A program bekéri a játékos nevét, és győzelemkor megjeleníti azt.
 
 Az eredménytárolást és a ranglista lekérdezését a `ScoreRepository` végzi.
@@ -50,12 +51,14 @@ Elkészült:
 - Szöveges pályaformátum és mintapálya a `boards/default.txt` fájlban.
 - UTF-8 pályafájlok beolvasása és mentése.
 - Induláskori fájlbetöltés, sikertelen betöltésnél alapértelmezett pálya használata.
-- Játék közbeni `save` és `load` parancsok.
+- Játék közbeni `save` és `load` parancsok a teljes játékálláshoz.
+- `GameState` és `Turn` adatmodellek, valamint `GameStateFileService`.
+- A korábbi, csak pályát tartalmazó fájlok betöltésének támogatása.
 - Játékosnév bekérése és ellenőrzése.
 - `PlayerScore` adatmodell és SQLite-alapú `ScoreRepository`.
 - Győzelmek automatikus mentése és konzolos ranglista.
 - Fájlos naplózás Logback használatával.
-- 148 sikeres automatikus teszteset a játéklogikához,
+- 163 sikeres automatikus teszteset a játéklogikához,
   a konzolos működéshez, a fájlkezeléshez és az adatbázishoz.
 - Rövid magyar magyarázó kommentek a Java-kódban.
 - Az egymezős járművek elutasítása: minden jármű legalább két mezőt foglal el.
@@ -76,7 +79,9 @@ művelettel rendelkező járművek közül választ, majd az adott jármű
 lehetséges műveletei közül.
 
 Hibás parancs, tiltott lépés, súgókérés, táblakiírás,
-ranglistanézés, mentés és betöltés után az ember köre folytatódik.
+ranglistanézés és mentés után az ember köre folytatódik.
+Játékállás betöltésekor a mentett kör áll vissza. Ha a gép következik,
+automatikusan végrehajtja a következő műveletét.
 
 A céljármű saját kijáratán történő sikeres kivezetése győzelmet jelent.
 A kivezetett céljármű tulajdonosa nyer, függetlenül attól,
@@ -140,8 +145,8 @@ A név megadása után az alábbi parancsokat a játék
 | `exit A` | A teljes kivezetése a saját kijáratán. |
 | `board` | A tábla ismételt megjelenítése. |
 | `help` | Súgó megjelenítése. |
-| `save boards/mentes.txt` | Az aktuális pálya mentése. |
-| `load boards/mentes.txt` | Pálya betöltése. |
+| `save boards/mentes.txt` | A pálya, a játékosnév és a következő kör mentése. |
+| `load boards/mentes.txt` | Játékállás vagy korábbi pályafájl betöltése. |
 | `scores` | A mentett győzelmek ranglistájának megjelenítése. |
 | `quit` | Kilépés. |
 
@@ -161,12 +166,39 @@ save boards/sajat palya.txt
 load boards/sajat palya.txt
 ```
 
-Sikertelen betöltés esetén az aktuális pálya változatlan marad.
-Sikeres betöltés után az ember következik.
+A TXT-mentés a pálya méretét, járműveit és kijáratait,
+az emberi játékos nevét és a következő kört tárolja.
+Sikeres betöltéskor mindezek visszaállnak. Ha a mentés szerint
+a gép következik, automatikusan végrehajtja a következő műveletét.
 
-A TXT-mentés a pálya méretét, járműveit és kijáratait tárolja.
-A játékosnevet és a teljes játékállapotot nem menti.
-Betöltéskor az aktuális játékosnév megmarad.
+A mentés nem vált kört. Mivel mentési parancsot az ember adhat meg
+a saját körében, az így készített mentésekben az ember következik.
+
+A korábbi, csak pályát tartalmazó fájlok továbbra is betölthetők.
+Ilyenkor az aktuális játékosnév megmarad, és az ember következik.
+Sikertelen betöltéskor az aktuális pálya, játékosnév és kör változatlan marad.
+A beégetett alapértelmezett pályára váltás csak az induláskori
+kezdőpálya-betöltés hibájánál történik.
+
+A játékállás mentési formátuma a pályaleírás előtt három fejlécsort tartalmaz:
+
+```text
+RUSH_HOUR_SAVE 1
+PLAYER Sanya
+TURN HUMAN
+BOARD 6 12
+VEHICLE A HORIZONTAL 2 3 2
+VEHICLE B HORIZONTAL 2 4 10
+VEHICLE C VERTICAL 3 2 6
+VEHICLE D VERTICAL 2 4 8
+EXIT A RIGHT 3
+EXIT B LEFT 4
+```
+
+A `TURN` értéke `HUMAN` (ember) vagy `MACHINE` (gép).
+A `PLAYER` sor az emberi játékos nevét tartalmazza.
+A ranglista adatai külön, az SQLite-adatbázisban maradnak;
+a játékállás betöltése nem állítja vissza és nem módosítja őket.
 
 ## A pályafájl formátuma
 
@@ -194,6 +226,7 @@ A formátum szabályai:
 - Az első adatsor a `BOARD` sor, amely a sorok és oszlopok számát adja meg.
 - A `VEHICLE` sor egy jármű adatait tartalmazza.
 - A jármű azonosítója egyetlen nagy A–Z betű.
+- A jármű hossza legalább két mező.
 - Az irány `HORIZONTAL` vagy `VERTICAL`.
 - A jármű kezdőpozíciója a bal szélső, illetve felső mezője.
 - Az `EXIT` sor a céljármű saját kijáratát adja meg.
@@ -249,7 +282,7 @@ Naplózott események:
 
 - A játék indulása és befejezése.
 - A kezdőpálya betöltése és az alapértelmezett pályára váltás.
-- Játék közbeni sikeres pályabetöltés és pályamentés.
+- Játék közbeni sikeres játékállás-betöltés és játékállás-mentés.
 - Sikeres győzelemmentés.
 - Adatbázis-megnyitási, eredménymentési és ranglista-lekérdezési hibák.
 
@@ -294,10 +327,9 @@ valódi fájlokkal és SQLite-adatbázisokkal dolgoznak.
 
 A legutóbbi teljes ellenőrzés eredménye:
 
-- 146 sikeres teszteset.
+- 163 sikeres teszteset.
 - Nulla sikertelen teszt, nulla hiba és nulla kihagyott teszt.
 - Teljesült lefedettségi követelmények.
-- A `Game` sorlefedettsége 83,1%: 178 sorból 148 lefedett.
 - Sikeres `mvn clean install`.
 
 ## Technikai háttér
@@ -496,3 +528,13 @@ az adott fejlesztési lépés akkori állapotát mutatják.
 - A járművek minimális hosszának módosítása két mezőre.
 - Két új teszt az egymezős jármű elutasítására és a kétmezős elfogadására.
 - Ellenőrzés: 148 sikeres teszteset és sikeres mvn clean install.
+- A játékmentés kiegészítése játékosnévvel és a következő körrel.
+- `GameState` és `Turn` adatmodellek, valamint `GameStateFileService` létrehozása.
+- Tizenkét új fájlkezelési teszt; összesen 160 sikeres teszteset.
+- A konzolos mentés és betöltés összekötése az új játékállással.
+- A korábbi pályafájlok betölthetőségének megőrzése.
+- Három új konzolos teszt a név és kör visszaállítására,
+  az azonnali gépi lépésre és a visszaállított játékos győzelmének rögzítésére.
+- Ellenőrzés: 163 sikeres teszt, teljesült lefedettségi követelmények
+  és sikeres `mvn clean install`.
+- Kézi próba: újraindítás után a mentett pálya, játékosnév és kör visszaállt.

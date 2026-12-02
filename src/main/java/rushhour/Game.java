@@ -1,30 +1,32 @@
 package rushhour;
 
+import rushhour.io.BoardFileService;
+import rushhour.io.GameStateFileService;
+import rushhour.io.ScoreRepository;
 import rushhour.logic.BoardValidator;
 import rushhour.logic.DefaultBoardFactory;
 import rushhour.logic.ExitService;
-import rushhour.logic.MoveService;
-import rushhour.model.Board;
-import rushhour.model.ExitResult;
-import rushhour.model.Move;
-import rushhour.ui.BoardRenderer;
 import rushhour.logic.LegalActionService;
+import rushhour.logic.MoveService;
 import rushhour.logic.RandomPlayer;
+import rushhour.model.Board;
 import rushhour.model.ExitAction;
+import rushhour.model.ExitResult;
 import rushhour.model.GameAction;
-import rushhour.io.BoardFileService;
-import rushhour.io.ScoreRepository;
+import rushhour.model.GameState;
+import rushhour.model.Move;
 import rushhour.model.PlayerScore;
+import rushhour.model.Turn;
+import rushhour.ui.BoardRenderer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
-import java.util.List;
 
 // A konzolos parancsokat kezeli, és váltogatja az ember és a gép körét.
 public class Game {
@@ -32,15 +34,23 @@ public class Game {
     // A technikai eseményeket a Logback konfigurációjában megadott fájlba írja.
     private static final Logger LOGGER = LoggerFactory.getLogger(Game.class);
 
+    // A játék működését végző szolgáltatások.
     private final MoveService moveService = new MoveService();
     private final ExitService exitService = new ExitService();
     private final BoardRenderer renderer = new BoardRenderer();
     private final LegalActionService legalActionService = new LegalActionService();
     private final RandomPlayer randomPlayer;
+
+    // A kezdőpályát a régi pályafájl-formátumból olvassuk.
     private final BoardFileService boardFileService = new BoardFileService();
+
+    // Játék közben a pálya mellett a nevet és a következő kört is mentjük.
+    private final GameStateFileService gameStateFileService = new GameStateFileService();
+
+    // Az eredményeket tároló adatbázisfájl elérési útja.
     private final Path databaseFile;
 
-    // Normál indításkor az eredményeket a projekt data mappájában tároljuk.
+    // Normál indításkor az eredményeket a data mappában tároljuk.
     public Game() {
         this(new RandomPlayer(), Path.of("data", "scores.db"));
     }
@@ -71,7 +81,6 @@ public class Game {
         try {
             scoreRepository = new ScoreRepository(databaseFile);
         } catch (IOException | SQLException exception) {
-
             LOGGER.error("Az adatbázis nem nyitható meg: {}", databaseFile, exception);
 
             // Ha az eredménytárolás nem készíthető elő, érthető üzenettel leállunk.
@@ -86,7 +95,7 @@ public class Game {
         printHelp();
         System.out.println(renderer.render(board));
 
-        // Csak sikeres mozgatás után adjuk át a következő kört.
+        // Új játéknál az ember kezd; betöltéskor a mentett kört állítjuk vissza.
         boolean machineTurn = false;
 
         try (Scanner scanner = new Scanner(System.in)) {
@@ -136,6 +145,7 @@ public class Game {
                     System.out.println("Nincs szabályos művelet. A játék döntetlen.");
                     return;
                 }
+
                 System.out.print("Parancs> ");
 
                 // A bemenet megszűnésekor is szabályosan befejezzük a programot.
@@ -183,29 +193,35 @@ public class Game {
 
                     if (parts[0].equalsIgnoreCase("save")) {
                         Path path = Path.of(parts[1]);
-                        boardFileService.save(path, board);
 
-                        LOGGER.info("Pálya elmentve: {}", path);
+                        // Mentési parancsot az ember körében fogadunk.
+                        // A mentés nem lépés, ezért folytatáskor is az ember következik.
+                        GameState state = new GameState(board, playerName, Turn.HUMAN);
+                        gameStateFileService.save(path, state);
 
-                        System.out.println("Pálya elmentve: " + path);
-
-                        // A mentés nem adja át a kört a gépnek.
+                        LOGGER.info("Játékállás elmentve: {}", path);
+                        System.out.println("Játékállás elmentve: " + path);
                         continue;
                     }
 
                     if (parts[0].equalsIgnoreCase("load")) {
                         Path path = Path.of(parts[1]);
 
-                        // Az aktuális táblát csak sikeres beolvasás után cseréljük le.
-                        Board loadedBoard = boardFileService.load(path);
-                        board = loadedBoard;
+                        // Először mindent beolvasunk és ellenőrzünk.
+                        // Hibánál a korábbi pálya, játékosnév és kör is megmarad.
+                        GameState loaded = gameStateFileService.load(path, playerName);
 
-                        LOGGER.info("Pálya betöltve: {}", path);
+                        board = loaded.board();
+                        playerName = loaded.playerName();
+                        machineTurn = loaded.turn() == Turn.MACHINE;
 
-                        System.out.println("Pálya betöltve: " + path);
+                        LOGGER.info("Játékállás betöltve: {}", path);
+                        System.out.println("Játékállás betöltve: " + path);
+                        System.out.println("Játékos: " + playerName + " (A), ellenfél: Gép (B).");
+                        System.out.println("Következik: " + (machineTurn ? "Gép" : playerName));
                         System.out.println(renderer.render(board));
 
-                        // A betöltött pályán az ember folytatja a játékot.
+                        // A következő ciklus a visszatöltött kör szerint folytatódik.
                         continue;
                     }
 
@@ -350,9 +366,7 @@ public class Game {
                 place++;
             }
         } catch (SQLException exception) {
-
             LOGGER.error("A ranglista lekérdezése sikertelen.", exception);
-
             System.out.println("A ranglista nem olvasható: " + exception.getMessage());
         }
     }
@@ -368,7 +382,7 @@ public class Game {
         System.out.println("  help    - súgó");
         System.out.println("  quit    - kilépés");
         System.out.println("Pozitív távolság: jobbra/lefelé; negatív: balra/felfelé.");
-        System.out.println("  save boards/mentes.txt - az aktuális pálya mentése");
-        System.out.println("  load boards/mentes.txt - pálya betöltése, az ember következik");
+        System.out.println("  save boards/mentes.txt - játékállás mentése névvel és következő körrel");
+        System.out.println("  load boards/mentes.txt - játékállás vagy régi pályafájl betöltése");
     }
 }
