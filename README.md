@@ -60,7 +60,7 @@ Elkészült:
 - Fájlos naplózás Logback használatával.
 - 163 sikeres automatikus teszteset a játéklogikához,
   a konzolos működéshez, a fájlkezeléshez és az adatbázishoz.
-- Rövid magyar magyarázó kommentek a Java-kódban.
+- Rövid kommentek a Java-kódban.
 - Az egymezős járművek elutasítása: minden jármű legalább két mezőt foglal el.
 
 
